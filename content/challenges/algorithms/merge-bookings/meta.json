@@ -1,0 +1,9 @@
+{
+  "title": "Merge overlapping instrument bookings",
+  "difficulty": 2,
+  "minutes": 25,
+  "concepts": ["sorting", "intervals", "edge cases"],
+  "files": ["bookings.py"],
+  "test": "test_bookings.py",
+  "explain": "Before you see the solution: describe your approach in two or three sentences, then give its time and space complexity and say why."
+}

@@ -1,0 +1,27 @@
+{
+  "title": "Design a link shortener",
+  "difficulty": 2,
+  "minutes": 40,
+  "concepts": ["requirements", "estimation", "data model", "caching", "scaling"],
+  "worksheet": [
+    {"id": "requirements", "title": "Requirements", "prompt": "What must it do, and what is out of scope? Then the non-functional needs: how fast, how available, how long links last."},
+    {"id": "estimates", "title": "Scale estimates", "prompt": "New links per day, redirects per day, reads per write, storage over 5 years. Round numbers are fine."},
+    {"id": "api", "title": "API", "prompt": "The endpoints, with inputs, outputs and status codes."},
+    {"id": "data", "title": "Data model", "prompt": "What is stored, and the key you look things up by. Which kind of database, and why."},
+    {"id": "design", "title": "Components and flow", "prompt": "The boxes and arrows. Walk through one create and one redirect."},
+    {"id": "codes", "title": "Making short codes", "prompt": "How each short code is made and kept unique. How long it must be."},
+    {"id": "bottlenecks", "title": "Bottlenecks and tradeoffs", "prompt": "What breaks first as traffic grows, and what you would change. Name at least one tradeoff you chose."}
+  ],
+  "checklist": [
+    "Asked or stated requirements before drawing anything",
+    "Noticed reads far outnumber writes and designed for that",
+    "Did a rough storage estimate with real numbers",
+    "Chose 301 vs 302 on purpose, with a reason",
+    "Explained how codes stay unique without a collision race",
+    "Worked out how many characters a code needs",
+    "Put a cache in front of the database for hot links",
+    "Said what happens when the database or cache goes down",
+    "Mentioned abuse: spam links, rate limits",
+    "Named a tradeoff and what was given up"
+  ]
+}

@@ -1,0 +1,51 @@
+# Tour of Python dev stack. There is only the Nuxt client for now: all
+# Python runs in the browser via Pyodide, so no backend container is needed.
+#
+# Usage:
+#   make up         # start the dev server in the background (http://localhost:3000)
+#   make down       # stop and remove containers
+#   make logs       # tail logs
+#
+# Production never sees this file. `make prod` builds `client/Dockerfile`,
+# a static site served by nginx.
+
+services:
+  client:
+    build:
+      # The repo root, not ./client: `npm run content` reads ../content and
+      # ../runner, so the whole tree has to be inside the container.
+      context: .
+      dockerfile: client/Dockerfile.dev
+    container_name: tour-of-python-client
+    ports:
+      - "3000:3000"
+    working_dir: /app/client
+    environment:
+      # Docker Desktop on macOS doesn't reliably deliver filesystem events
+      # across the bind mount, so Nuxt and Vite fall back to polling.
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - .:/app
+      # Keep node_modules inside the container so the host's macOS
+      # install (different native binaries) doesn't shadow the Linux one.
+      - client-node-modules:/app/client/node_modules
+      # Nuxt bakes absolute paths into .nuxt, so a host-generated .nuxt
+      # (with /Users/... paths) would break the container, and vice versa.
+      - client-nuxt:/app/client/.nuxt
+    # Install deps on start if node_modules is empty or the manifest or
+    # lockfile changed since the last install. The named volume persists,
+    # so this only does real work the first time or after a dependency bump.
+    command:
+      - sh
+      - -c
+      - |
+        if [ ! -f node_modules/.installed ] \
+          || [ package.json -nt node_modules/.installed ] \
+          || [ package-lock.json -nt node_modules/.installed ]; then
+          npm ci && touch node_modules/.installed
+        fi
+        exec npm run dev -- --host 0.0.0.0
+
+volumes:
+  client-node-modules:
+  client-nuxt:

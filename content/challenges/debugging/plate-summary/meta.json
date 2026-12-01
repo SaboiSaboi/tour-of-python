@@ -1,0 +1,9 @@
+{
+  "title": "Plate summary from a liquid-handler export",
+  "difficulty": 2,
+  "minutes": 10,
+  "bugs": 3,
+  "concepts": ["off-by-one", "integer division", "mutable default arguments"],
+  "files": ["plate_counts.py"],
+  "test": "test_plate_counts.py"
+}

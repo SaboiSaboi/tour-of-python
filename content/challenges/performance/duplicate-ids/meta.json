@@ -1,0 +1,8 @@
+{
+  "title": "Duplicate sample IDs: right answer, too slow",
+  "difficulty": 2,
+  "minutes": 15,
+  "concepts": ["time complexity", "sets", "Counter"],
+  "files": ["sample_ids.py"],
+  "test": "test_sample_ids.py"
+}

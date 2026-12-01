@@ -1,0 +1,15 @@
+node_modules/
+.nuxt/
+.output/
+dist/
+client/public/content/
+__pycache__/
+.DS_Store
+client/dist
+.claude/settings.local.json
+.impeccable/hook.cache.json
+.env
+.env.*
+
+# Local Claude Code tooling (skills, agents, settings)
+.claude/

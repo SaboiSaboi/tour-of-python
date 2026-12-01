@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  content:
+    name: Exercises (starter fails, solution passes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: python runner/check_all.py
+
+  client:
+    name: Client (typecheck and build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npx nuxi typecheck
+      - run: npm run generate
+      # Every main flow in a real browser with real Pyodide. Uses the Chrome
+      # that GitHub's Ubuntu runners ship with.
+      - name: End-to-end smoke test
+        run: |
+          node e2e/serve.mjs .output/public 8099 &
+          npm run e2e -- http://localhost:8099
+      # Every lesson and challenge in Pyodide: starters fail, solutions pass.
+      - name: Content runs in the browser
+        run: |
+          node e2e/serve.mjs .output/public 8099 &
+          npm run e2e:content -- http://localhost:8099
+
+  docker:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -f client/Dockerfile -t tour-of-python .

@@ -1,0 +1,31 @@
+name: Challenge idea
+description: Suggest a lesson or challenge, or offer to write one.
+labels: ["content"]
+body:
+  - type: dropdown
+    id: track
+    attributes:
+      label: Track
+      options:
+        - Debugging
+        - Performance
+        - Algorithms
+        - System design
+        - Tour lesson
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What the learner gets, and what skill it practises. Interview questions you have actually seen are great.
+    validations:
+      required: true
+  - type: checkboxes
+    id: writing
+    attributes:
+      label: Writing it
+      options:
+        - label: I'd like to write this one myself.
+        - label: This is my own idea, not copied from a paid site or book.
+          required: true

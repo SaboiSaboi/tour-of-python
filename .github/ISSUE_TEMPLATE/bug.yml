@@ -1,0 +1,33 @@
+name: Bug report
+description: Something in the app or a challenge doesn't work.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting. For security problems, use private reporting instead (see SECURITY.md).
+  - type: input
+    id: page
+    attributes:
+      label: Page or challenge
+      description: The URL, or the lesson or challenge name.
+      placeholder: /challenges/debugging/wont-run
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output or error
+      description: Paste any test output, traceback or browser console error.
+      render: text
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and OS
+      placeholder: Firefox 140 on Ubuntu

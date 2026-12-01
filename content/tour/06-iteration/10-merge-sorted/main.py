@@ -1,0 +1,15 @@
+from typing import Iterable, Iterator
+
+
+def merge(a: Iterable[int], b: Iterable[int]) -> Iterator[int]:
+    """Yield the items of two sorted iterables in sorted order.
+
+    >>> list(merge([1, 4, 9], [2, 3, 10]))
+    [1, 2, 3, 4, 9, 10]
+    """
+    yield from a  # your code here: this ignores b
+
+
+if __name__ == "__main__":
+    print(list(merge([1, 4, 9], [2, 3, 10])))
+    print(list(merge([], [5, 6])))
