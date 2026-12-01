@@ -152,4 +152,4 @@ Built with Nuxt 4 (SPA), Tailwind CSS 4, CodeMirror 6 and Pyodide.
 - Code: [MIT](LICENSE).
 - Content (everything under `content/`): [CC BY 4.0](content/LICENSE.md).
 
-Copyright (c) 2026 the Tour of Python contributors.
+Copyright (c) 2026 The Tour of Python Authors.
