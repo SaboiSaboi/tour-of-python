@@ -23,7 +23,8 @@ algorithms, system design) for job seekers. See README.md for the full layout.
 - Async code runs because the Pyodide worker calls Python with
   `callPromising` (stack switching). Threads and `input()` don't work in the
   browser, so content must not depend on them.
-- Open source: code is MIT (`LICENSE`), content is CC BY 4.0
+- Open source: code is MIT (`LICENSE`), including `.py` files under
+  `content/`. Writing under `content/` (`.md`, `.json`) is CC BY 4.0
   (`content/LICENSE.md`).
 
 ## Working on it
