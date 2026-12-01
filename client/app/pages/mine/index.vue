@@ -17,7 +17,7 @@ useHead({ title: 'My challenges · Tour of Python' })
       </div>
       <div class="flex gap-2">
         <NuxtLink to="/create" class="btn btn-primary"><AppIcon name="plus" :size="14" /> Build one</NuxtLink>
-        <NuxtLink to="/interview" class="btn"><AppIcon name="sparkles" :size="14" /> Practice interview</NuxtLink>
+        <NuxtLink to="/interview" class="btn"><AppIcon name="briefcase" :size="14" /> Practice interview</NuxtLink>
       </div>
     </div>
 
