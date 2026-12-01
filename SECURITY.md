@@ -32,6 +32,14 @@ stores accounts, or holds keys.
   link, or a challenge to read or send that key anywhere else is in scope.
 - **Progress and drafts** are kept in `localStorage` in your browser. The
   app doesn't send them anywhere.
+- **Usage counts.** The live site counts page views and a few events (a
+  lesson solved, Python failing to load, a share link opened) with
+  [GoatCounter](https://www.goatcounter.com). Requests carry the page path,
+  a fixed event name, screen size and the referring site. They never carry
+  code, answers, AI replies, keys, or anything from a share link. No cookies,
+  and nothing is counted when the browser sends Do Not Track or Global Privacy
+  Control. The code is in `client/app/composables/useAnalytics.ts`. A way to
+  make it send anything more is in scope.
 
 Out of scope: problems that need an already compromised browser or device,
 and the cost of calls made with your own AI key.

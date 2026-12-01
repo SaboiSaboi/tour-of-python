@@ -45,6 +45,9 @@ export default defineNuxtConfig({
     public: {
       // Override with NUXT_PUBLIC_REPO_URL when building a fork.
       repoUrl: 'https://github.com/SaboiSaboi/tour-of-python',
+      // GoatCounter site code for usage counts. Empty means off (local dev,
+      // forks). Set NUXT_PUBLIC_GOATCOUNTER at build time to turn it on.
+      goatcounter: '',
     },
   },
   app: {

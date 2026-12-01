@@ -17,7 +17,9 @@ function load() {
   }
   try {
     challenge.value = decodeShare(code)
+    track('share-opened')
   } catch {
+    track('share-broken')
     error.value = 'This link is broken or cut off. Ask for it again, and copy the whole thing.'
   }
 }

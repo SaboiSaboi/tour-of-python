@@ -11,6 +11,7 @@ async function copyLink() {
   try {
     await navigator.clipboard.writeText(shareUrl(props.challenge))
     copied.value = true
+    track('share-copied')
     setTimeout(() => (copied.value = false), 2000)
   } catch {
     failed.value = 'Copy failed. Your browser blocked the clipboard.'
@@ -19,6 +20,7 @@ async function copyLink() {
 
 function download() {
   const slug = props.challenge.id.split('/').pop() || 'challenge'
+  track('zip-downloaded')
   downloadBytes(challengeZip(props.challenge), `${slug}.zip`)
 }
 </script>
