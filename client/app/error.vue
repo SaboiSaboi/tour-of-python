@@ -18,7 +18,7 @@ useHead({ title: `${notFound.value ? 'Page not found' : 'Something went wrong'} 
       <h1 class="mt-1 text-3xl font-bold tracking-tight">{{ notFound ? "This page isn't here" : 'Something went wrong' }}</h1>
       <p class="mt-3 max-w-[60ch] text-muted">
         <template v-if="notFound">
-          The link may be old, or a lesson may have moved. Your progress is safe: it's saved in this browser.
+          The link may be old, or a lesson may have moved. Your progress is saved in this browser.
         </template>
         <template v-else>
           The page hit an error. Reloading usually fixes it. If it keeps happening, please report it so it can be fixed.

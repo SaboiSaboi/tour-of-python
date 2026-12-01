@@ -323,8 +323,8 @@ useHead({ title: 'Practice interview · Tour of Python' })
         <section class="border-t border-line pt-5">
           <h2 class="font-mono text-[11px] font-semibold tracking-wide text-muted">WHERE YOUR DATA GOES</h2>
           <p class="mt-3 text-muted">
-            Nowhere, unless you send it. The job description stays in this browser. Only the prompt you copy goes to the AI you
-            choose. Code runs in your browser, never on a server.
+            The job description stays in this browser. Only the prompt you copy goes to the AI you choose. Code runs in your
+            browser, not on a server.
           </p>
         </section>
       </div>

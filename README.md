@@ -15,11 +15,11 @@ ready for technical interviews.
 
 ## Why
 
-- **Free forever.** No paywall, no premium tier, no ads.
+- **Free and open source.** No ads. The code is MIT and the lessons are CC BY.
 - **No account.** Open the page and start. Progress is saved in your browser.
-- **Your code never leaves your browser.** Python runs in
-  [Pyodide](https://pyodide.org) inside a Web Worker. There is no server
-  running your code, and an endless loop can always be stopped.
+- **Your code runs in your browser.** Python runs in
+  [Pyodide](https://pyodide.org) inside a Web Worker. There is no server that
+  runs your code, and you can stop an endless loop with the Stop button.
 - **Written by the community.** Anyone can write a challenge, in the app or by
   hand, and send it as a pull request.
 - **Practice for the real interview.** Debugging and performance rounds are
@@ -46,8 +46,8 @@ hints and solutions.
 algorithms challenge in the browser. It checks that the starter fails and the
 solution passes, using the same runner as the site. Then you can play it, share
 it as a link, or download a zip to submit as a pull request. A share link holds
-the whole challenge, compressed into the URL fragment, which is never sent to
-any server.
+the whole challenge, compressed into the URL fragment (the part after `#`), which
+browsers don't send to the server when they load the page.
 
 **My challenges.** Challenges you built, opened from a link, or generated are
 kept in your browser.
