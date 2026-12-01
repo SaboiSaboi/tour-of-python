@@ -1,0 +1,5 @@
+[
+  "What would make overlaps easy to spot? Try sorting the bookings by start time first.",
+  "After sorting, a booking can only overlap the last block you built. Compare its start with that block's end.",
+  "When one booking sits inside another, the merged end is the larger of the two ends, not the newer one."
+]

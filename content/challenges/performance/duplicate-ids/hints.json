@@ -1,0 +1,5 @@
+[
+  "Which lines hide a loop? list.count(), `x in some_list` and list.index() each scan the whole list.",
+  "A set or dict answers 'have I seen this?' in O(1). Build it once, before the loop.",
+  "collections.Counter(ids) counts every ID in one pass."
+]

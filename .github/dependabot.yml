@@ -1,0 +1,44 @@
+version: 2
+updates:
+  # Versions in client/package.json are pinned on purpose. Review each bump.
+  # CodeMirror: @codemirror/state and @codemirror/view must stay on a single
+  # copy, so bump the @codemirror/* packages and codemirror together (the
+  # group below does that) and check `npm ls @codemirror/state` shows one copy.
+  - package-ecosystem: npm
+    directory: /client
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      codemirror:
+        patterns:
+          - "codemirror"
+          - "@codemirror/*"
+      nuxt:
+        patterns:
+          - "nuxt"
+          - "@nuxt/*"
+          - "vue-tsc"
+          - "typescript"
+      tailwind:
+        patterns:
+          - "tailwindcss"
+          - "@tailwindcss/*"
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: docker
+    directory: /client
+    schedule:
+      interval: weekly

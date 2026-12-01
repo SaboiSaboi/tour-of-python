@@ -1,0 +1,5 @@
+[
+  "Run the tests and read which ones fail. Two symptoms in the ticket, three bugs: one symptom has two causes.",
+  "\"Goes up every time it runs\" means state survives between calls. What in this file lives longer than one call? Look at the function signatures.",
+  "For the mean: work P1 out by hand (115 / 3 = 38.33) and print `total` and the division inside the loop. Check which wells the loop actually visits, and which division operator is used."
+]

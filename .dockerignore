@@ -1,0 +1,39 @@
+# The build context is the repo root (client/Dockerfile needs content/ and
+# runner/), so keep everything else out of it.
+
+# Git
+.git
+.gitignore
+
+# Docker
+docker-compose*.yml
+.dockerignore
+
+# Not needed to build the client
+server/
+/*.md
+
+# Python
+**/__pycache__/
+**/*.py[cod]
+
+# Node
+**/node_modules/
+**/npm-debug.log
+
+# Nuxt
+**/.nuxt/
+**/.output/
+client/dist/
+client/public/content/
+
+# IDE and OS
+.vscode/
+.idea/
+.claude/
+**/*.swp
+**/.DS_Store
+
+# Environment
+.env
+.env.*

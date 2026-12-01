@@ -1,0 +1,5 @@
+[
+  "Read the message, not just the word SyntaxError. Python 3 messages are specific: \"expected ':'\", \"'[' was never closed\", \"Maybe you meant '=='\".",
+  "IndentationError: expected an indented block after 'if' statement means the line after a colon must be indented one level more than the `if`.",
+  "If the line the error points at looks fine, look at the line before it. A bracket left open on one line gets reported later."
+]

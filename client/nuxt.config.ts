@@ -1,0 +1,59 @@
+import { existsSync, readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import tailwindcss from '@tailwindcss/vite'
+
+// Every lesson and challenge route, so static hosts (GitHub Pages, nginx)
+// serve each one with a 200 instead of a 404 fallback.
+function contentRoutes(): string[] {
+  const root = join(import.meta.dirname, '..', 'content')
+  const dirs = (p: string): string[] => (existsSync(p) ? readdirSync(p).filter((n) => statSync(join(p, n)).isDirectory()) : [])
+  const tour = dirs(join(root, 'tour')).flatMap((c) => dirs(join(root, 'tour', c)).map((l) => `/tour/${c}/${l}`))
+  const challenges = dirs(join(root, 'challenges')).flatMap((t) => dirs(join(root, 'challenges', t)).map((s) => `/challenges/${t}/${s}`))
+  return [...tour, ...challenges]
+}
+
+// The whole app runs in the browser (Python too, via Pyodide), so there is no
+// server rendering. `npm run generate` produces a static site.
+export default defineNuxtConfig({
+  compatibilityDate: '2026-11-01',
+  ssr: false,
+  devtools: { enabled: false },
+  css: ['~/assets/main.css'],
+  vite: {
+    plugins: [tailwindcss()],
+  },
+  nitro: {
+    prerender: { routes: contentRoutes() },
+  },
+  runtimeConfig: {
+    public: {
+      // Override with NUXT_PUBLIC_REPO_URL when building a fork.
+      repoUrl: 'https://github.com/SaboiSaboi/tour-of-python',
+    },
+  },
+  app: {
+    head: {
+      title: 'Tour of Python',
+      htmlAttrs: { lang: 'en' },
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        {
+          name: 'description',
+          content:
+            'Free, open-source Python interview practice that runs in your browser. Lessons, debugging, performance, algorithms and system design challenges.',
+        },
+      ],
+      // In the static HTML (not added by JS), with the base path baked in, so
+      // browsers never fall back to /favicon.ico at the host root.
+      link: [{ rel: 'icon', type: 'image/svg+xml', href: `${process.env.NUXT_APP_BASE_URL || '/'}favicon.svg` }],
+      script: [
+        {
+          // Apply the saved theme before the first paint, so dark mode doesn't flash.
+          innerHTML:
+            "try{var t=localStorage.getItem('top:theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}",
+          tagPosition: 'head',
+        },
+      ],
+    },
+  },
+})

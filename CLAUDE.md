@@ -1,0 +1,51 @@
+# Tour of Python
+
+A Go-tour-style Python tour plus interview challenges (debugging, performance,
+algorithms, system design) for job seekers. See README.md for the full layout.
+
+## Decisions already made
+
+- All Python runs in the browser via Pyodide in a Web Worker
+  (`client/public/pyodide-worker.js`). The server must never run learners' code.
+- Nuxt 4 client with `ssr: false`. `npm run generate` builds a static site.
+- Django (`server/`) is deferred until accounts or AI feedback on design
+  worksheets are needed.
+- Pinned dependency versions are deliberate: CodeMirror packages must stay on a
+  single copy of `@codemirror/state` and `@codemirror/view`.
+- Styling is Tailwind CSS 4 via `@tailwindcss/vite`. Design tokens (colors,
+  fonts) are CSS variables, so light and dark mode switch in one place.
+- All Markdown is sanitized with DOMPurify before it is rendered. Share links
+  and AI output are untrusted, so never use raw `v-html` on unsanitized text.
+- Practice interviews need no key: the default path is copying a prompt into
+  any AI chat and pasting the reply back. The optional Anthropic key path calls
+  the provider directly from the browser with the user's own key. There is no
+  server proxy and no project key.
+- Async code runs because the Pyodide worker calls Python with
+  `callPromising` (stack switching). Threads and `input()` don't work in the
+  browser, so content must not depend on them.
+- Open source: code is MIT (`LICENSE`), content is CC BY 4.0
+  (`content/LICENSE.md`).
+
+## Working on it
+
+- `cd client && npm run dev` rebuilds content JSON, then starts the dev server.
+  After editing `content/` or `runner/`, run `npm run content` and reload.
+- Check every new or changed exercise: the starter must fail and the solution
+  must pass.
+  `python3 runner/runner.py <exercise folder>` and again with `--solution`.
+- Check all content at once with `python3 runner/check_all.py` (or
+  `make check-all`). CI runs it on every pull request.
+- `cd client && npx nuxi typecheck` must stay clean.
+- After UI changes, run the Playwright smoke test against a running build:
+  `cd client && npm run e2e -- http://localhost:3000` (see CONTRIBUTING.md).
+- Don't name components `*.client.vue`. The app has `ssr: false` already, and
+  Nuxt's client-only wrapper means the component's DOM doesn't exist yet in
+  `onMounted`.
+
+## Content style
+
+- Every function in exercise code has type hints and a doctest example showing
+  the input shape.
+- Tests are plain `test_*` functions using `checks.py` helpers (no pytest).
+  Speed tests use `grows_like` with a worst-case `make_input`.
+- Plain, short sentences in lessons and tickets. No em dashes.
