@@ -2,6 +2,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import { licenseNotices } from './scripts/license-notices'
+import { seoHtml, writeSitemap } from './scripts/seo'
 
 // Every lesson and challenge route, so static hosts (GitHub Pages, nginx)
 // serve each one with a 200 instead of a 404 fallback.
@@ -12,6 +13,10 @@ function contentRoutes(): string[] {
   const challenges = dirs(join(root, 'challenges')).flatMap((t) => dirs(join(root, 'challenges', t)).map((s) => `/challenges/${t}/${s}`))
   return [...tour, ...challenges]
 }
+
+// Canonical links, preview tags and the sitemap use this. Forks set SITE_URL.
+const siteUrl = (process.env.SITE_URL || 'https://tourofpython.dev').replace(/\/$/, '')
+const pageRoutes = ['/tour', '/challenges', '/interview', '/about', '/create', '/mine', '/play']
 
 // The whole app runs in the browser (Python too, via Pyodide), so there is no
 // server rendering. `npm run generate` produces a static site.
@@ -25,6 +30,16 @@ export default defineNuxtConfig({
   },
   nitro: {
     prerender: { routes: contentRoutes() },
+  },
+  hooks: {
+    // Each prerendered page gets its own title, description and text, for
+    // search engines and link previews (see scripts/seo.ts).
+    'nitro:init'(nitro) {
+      nitro.hooks.hook('prerender:generate', (route) => {
+        if (typeof route.contents === 'string' && route.fileName?.endsWith('.html')) route.contents = seoHtml(route.contents, route.route, siteUrl)
+      })
+      nitro.hooks.hook('prerender:done', () => writeSitemap(nitro.options.output.publicDir, [...pageRoutes, ...contentRoutes()], siteUrl))
+    },
   },
   runtimeConfig: {
     public: {
