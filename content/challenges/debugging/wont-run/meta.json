@@ -1,0 +1,9 @@
+{
+  "title": "Won't even run: SyntaxError and IndentationError",
+  "difficulty": 1,
+  "minutes": 10,
+  "bugs": 4,
+  "concepts": ["syntax errors", "reading tracebacks"],
+  "files": ["plate_rows.py"],
+  "test": "test_plate_rows.py"
+}
