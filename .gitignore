@@ -3,6 +3,7 @@ node_modules/
 .output/
 dist/
 client/public/content/
+client/public/licenses/third-party.txt
 __pycache__/
 .DS_Store
 client/dist
