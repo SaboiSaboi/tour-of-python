@@ -12,6 +12,11 @@ const repoUrl = useRuntimeConfig().public.repoUrl
         <a :href="`${repoUrl}/blob/main/CONTRIBUTING.md`" target="_blank" rel="noopener" class="text-muted hover:text-ink">Contribute</a>
         <a :href="`${repoUrl}/issues/new/choose`" target="_blank" rel="noopener" class="text-muted hover:text-ink">Report a problem</a>
       </nav>
+      <p class="w-full border-t border-line pt-3 text-xs">
+        © The Tour of Python Authors ·
+        Code: <a :href="`${repoUrl}/blob/main/LICENSE`" target="_blank" rel="noopener" class="text-muted hover:text-ink">MIT</a> ·
+        Lessons: <a :href="`${repoUrl}/blob/main/content/LICENSE.md`" target="_blank" rel="noopener" class="text-muted hover:text-ink">CC BY 4.0</a>
+      </p>
     </div>
   </footer>
 </template>
