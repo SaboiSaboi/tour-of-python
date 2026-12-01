@@ -134,6 +134,7 @@ runner/
   checks.py                             helpers tests import: eq, close, raises, grows_like
   check_all.py                          checks every exercise in content/
 client/                                 Nuxt app (SPA, no server rendering)
+analytics/                              usage counts: Cloudflare Worker + D1
 server/                                 Django, later; see server/README.md
 ```
 

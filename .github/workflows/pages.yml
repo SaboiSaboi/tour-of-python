@@ -34,9 +34,9 @@ jobs:
         env:
           # The site is served from the root of https://tourofpython.dev/
           NUXT_APP_BASE_URL: /
-          # Usage counts (see client/app/composables/useAnalytics.ts). Set the
-          # GOATCOUNTER_CODE repository variable; empty leaves them off.
-          NUXT_PUBLIC_GOATCOUNTER: ${{ vars.GOATCOUNTER_CODE }}
+          # Usage counts (see analytics/README.md). Set the ANALYTICS_URL
+          # repository variable; empty leaves them off.
+          NUXT_PUBLIC_ANALYTICS_URL: ${{ vars.ANALYTICS_URL }}
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

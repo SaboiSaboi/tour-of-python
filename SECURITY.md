@@ -33,13 +33,16 @@ stores accounts, or holds keys.
 - **Progress and drafts** are kept in `localStorage` in your browser. The
   app doesn't send them anywhere.
 - **Usage counts.** The live site counts page views and a few events (a
-  lesson solved, Python failing to load, a share link opened) with
-  [GoatCounter](https://www.goatcounter.com). Requests carry the page path,
-  a fixed event name, screen size and the referring site. They never carry
-  code, answers, AI replies, keys, or anything from a share link. No cookies,
-  and nothing is counted when the browser sends Do Not Track or Global Privacy
-  Control. The code is in `client/app/composables/useAnalytics.ts`. A way to
-  make it send anything more is in scope.
+  lesson solved, Python failing to load, a share link opened) with our own
+  Cloudflare Worker (`analytics/`). A count carries the page path or a fixed
+  event name, and for the first page of a visit, the referring site's name and
+  a device size (mobile, tablet or desktop). It never carries code, answers,
+  AI replies, keys, or anything from a share link. The Worker checks each
+  count against a strict format and stores daily totals only: no IP address,
+  user agent or ID. No cookies, and nothing is counted when the browser sends
+  Do Not Track or Global Privacy Control. A way to make the site send more,
+  to store anything else, or to read `/stats` without the password is in
+  scope.
 
 Out of scope: problems that need an already compromised browser or device,
 and the cost of calls made with your own AI key.

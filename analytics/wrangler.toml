@@ -1,0 +1,18 @@
+# Usage counts for tourofpython.dev. See README.md for setup.
+name = "tour-of-python-analytics"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Sites allowed to send counts. Comma separated, no trailing slash.
+ALLOWED_ORIGINS = "https://tourofpython.dev,https://www.tourofpython.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "analytics"
+# From `npx wrangler d1 create analytics`. Placeholder for local dev.
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# Delete counts older than about 13 months, once a day.
+[triggers]
+crons = ["17 3 * * *"]
