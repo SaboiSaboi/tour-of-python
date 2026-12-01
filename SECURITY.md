@@ -30,8 +30,8 @@ stores accounts, or holds keys.
   interview page your own Anthropic API key, it is kept only in this browser's storage
   and sent only to the provider (`api.anthropic.com`). A way for a page, a
   link, or a challenge to read or send that key anywhere else is in scope.
-- **Progress and drafts** are kept in `localStorage` in your browser and are
-  never sent anywhere.
+- **Progress and drafts** are kept in `localStorage` in your browser. The
+  app doesn't send them anywhere.
 
 Out of scope: problems that need an already compromised browser or device,
 and the cost of calls made with your own AI key.

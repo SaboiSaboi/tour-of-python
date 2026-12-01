@@ -16,7 +16,7 @@ const doneIn = (items: { id: string }[]) => items.filter((i) => isDone(`challeng
       <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Practise Python for real interviews.</h1>
       <p class="mt-3 text-lg text-muted">
         Short lessons, then the problems interviews actually use: fix planted bugs, speed up slow code, solve algorithms, and sketch
-        system designs. Free, open source, and it all runs in your browser. Your code never leaves it.
+        system designs. Free, open source, and it all runs in your browser, not on a server.
       </p>
       <div class="mt-6 flex flex-wrap gap-2">
         <NuxtLink v-if="firstUndone" :to="`/tour/${firstUndone.id}`" class="btn btn-primary px-4 py-2 text-base">
