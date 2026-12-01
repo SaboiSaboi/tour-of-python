@@ -175,7 +175,7 @@ useHead({ title: 'Build a challenge · Tour of Python' })
         </div>
         <span class="text-[13px] text-muted">{{ codeTabs.find((t) => t.key === codeTab)?.note }}</span>
       </div>
-      <div class="h-[55vh] min-h-0 lg:h-auto lg:flex-[1.3]">
+      <div class="h-[55vh] min-h-0 overflow-hidden rounded-lg border border-line lg:h-auto lg:flex-[1.3]">
         <CodeEditor v-model="draft[codeTab]" :label="codeTabs.find((t) => t.key === codeTab)?.label" @run="check" />
       </div>
 
@@ -220,7 +220,7 @@ useHead({ title: 'Build a challenge · Tour of Python' })
             </button>
           </div>
         </div>
-        <div class="h-64 min-h-0 lg:h-auto lg:flex-1">
+        <div class="h-64 min-h-0 overflow-hidden rounded-lg border border-line bg-panel lg:h-auto lg:flex-1">
           <OutputPanel :outcome="shownOutcome" :running="false" />
         </div>
       </template>

@@ -61,7 +61,15 @@ async function go(kind: 'test' | 'script') {
   emit('result', result, files.value)
 }
 
-const primary = () => go(props.testFile ? 'test' : 'script')
+// Cmd/Ctrl+Enter runs the program (or the tests when there's no program);
+// Cmd/Ctrl+Shift+Enter checks against the tests.
+const runShortcut = () => go(props.scriptFile ? 'script' : 'test')
+const checkShortcut = () => go(props.testFile ? 'test' : 'script')
+const mod = ref('Ctrl')
+onMounted(() => (mod.value = modKey()))
+const statusLabel = computed(
+  () => ({ loading: 'Loading Python…', ready: 'Python 3.14 ready', running: 'Running…', failed: 'Python failed to load' })[status.value],
+)
 
 function reset() {
   files.value = { ...props.starter }
@@ -73,44 +81,67 @@ defineExpose({ files })
 </script>
 
 <template>
-  <div class="grid h-full min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(240px,1fr)_minmax(160px,0.7fr)] gap-2">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="flex flex-wrap items-center gap-1" role="tablist" aria-label="Files">
+  <div class="grid h-full min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(220px,1fr)_minmax(150px,0.7fr)_auto] overflow-hidden rounded-lg border border-line bg-code">
+    <div class="flex flex-wrap items-stretch justify-between border-b border-line bg-sunken">
+      <div class="flex min-w-0 overflow-x-auto" role="tablist" aria-label="Files">
         <button
           v-for="t in tabs"
           :key="t.key"
           role="tab"
           :aria-selected="t.key === active?.key"
-          class="cursor-pointer rounded-md border px-2.5 py-1 font-mono text-[13px] transition-colors"
-          :class="[
-            t.key === active?.key ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted hover:text-ink',
-            { 'border-dashed': t.source === 'solution' },
-          ]"
+          class="relative flex h-9 shrink-0 cursor-pointer items-center gap-1.5 border-r border-line px-3 font-mono text-[12px] transition-colors"
+          :class="t.key === active?.key ? 'bg-code text-ink' : 'text-muted hover:text-ink'"
           @click="activeKey = t.key"
         >
-          {{ t.label }}
+          <span v-if="t.key === active?.key" class="absolute inset-x-0 top-0 h-0.5 bg-accent" />
+          <span :class="{ italic: t.source !== 'edit' }">{{ t.label }}</span>
         </button>
       </div>
-      <div class="flex flex-wrap items-center gap-1">
-        <span v-if="status === 'loading'" class="text-[13px] text-muted">Loading Python… (about 10 MB the first time)</span>
-        <span v-else-if="status === 'failed'" class="text-[13px] text-bad" :title="loadError">Python failed to load</span>
-        <button v-if="running" class="btn" @click="stop()"><AppIcon name="stop" :size="14" /> Stop</button>
-        <button class="btn btn-quiet" :disabled="running" title="Reset to the starter code" @click="reset">
-          <AppIcon name="reset" :size="14" /> Reset
+      <div class="flex items-center gap-1 px-1.5 py-1">
+        <button v-if="running" class="btn h-7 px-2" @click="stop()"><AppIcon name="stop" :size="13" /> Stop</button>
+        <button class="btn btn-quiet h-7 px-2" :disabled="running" title="Reset to the starter code" @click="reset">
+          <AppIcon name="reset" :size="13" /> Reset
         </button>
-        <button v-if="scriptFile" class="btn" :class="{ 'btn-primary': !testFile }" :disabled="status !== 'ready'" @click="go('script')">
-          <AppIcon name="play" :size="14" /> Run
+        <button
+          v-if="scriptFile"
+          class="btn h-7 px-2.5"
+          :class="{ 'btn-primary': !testFile }"
+          :disabled="status !== 'ready'"
+          :title="`Run (${mod} Enter)`"
+          @click="go('script')"
+        >
+          <AppIcon name="play" :size="13" /> Run
         </button>
-        <button v-if="testFile" class="btn btn-primary" :disabled="status !== 'ready'" @click="go('test')">
-          <AppIcon name="check" :size="14" /> {{ scriptFile ? 'Check' : 'Run tests' }}
+        <button
+          v-if="testFile"
+          class="btn btn-primary h-7 px-2.5"
+          :disabled="status !== 'ready'"
+          :title="`Check against the tests (${scriptFile ? `${mod} Shift Enter` : `${mod} Enter`})`"
+          @click="go('test')"
+        >
+          <AppIcon name="check" :size="13" /> {{ scriptFile ? 'Check' : 'Run tests' }}
         </button>
       </div>
     </div>
     <div class="min-h-0">
-      <CodeEditor v-model="text" :readonly="active?.source !== 'edit'" :label="active?.label" @run="primary" />
+      <CodeEditor v-model="text" :readonly="active?.source !== 'edit'" :label="active?.label" @run="runShortcut" @check="checkShortcut" />
     </div>
-    <div class="min-h-0">
+    <div class="min-h-0 border-t border-line">
       <OutputPanel :outcome="outcome" :running="running" />
+    </div>
+    <div class="flex items-center gap-3 border-t border-line bg-sunken px-3 py-1 font-mono text-[11px] text-muted" aria-live="polite">
+      <span class="flex items-center gap-1.5" :class="{ 'text-bad': status === 'failed' }" :title="status === 'failed' ? loadError : ''">
+        <span
+          class="size-1.5 rounded-full"
+          :class="{ 'bg-good': status === 'ready', 'animate-pulse bg-hl': status === 'loading' || status === 'running', 'bg-bad': status === 'failed' }"
+        />
+        {{ statusLabel }}
+      </span>
+      <span v-if="status === 'loading'" class="hidden sm:inline">about 10 MB the first time</span>
+      <span class="ml-auto hidden items-center gap-3 sm:flex">
+        <span v-if="scriptFile">{{ mod }}↵ run</span>
+        <span v-if="testFile">{{ scriptFile ? `${mod}⇧↵` : `${mod}↵` }} check</span>
+      </span>
     </div>
   </div>
 </template>

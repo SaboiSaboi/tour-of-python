@@ -33,7 +33,7 @@ const doneIn = (items: { id: string }[]) => items.filter((i) => isDone(`challeng
           <NuxtLink to="/tour" class="group grid gap-x-6 gap-y-1 py-4 text-ink no-underline sm:grid-cols-[12rem_1fr_auto]">
             <span class="font-semibold group-hover:text-accent">The tour</span>
             <span class="text-muted">Lessons with code you can run and change, from print to time complexity.</span>
-            <span class="tabular text-sm text-muted">{{ lessonsDone }} / {{ lessons.length }}</span>
+            <span class="tabular font-mono text-xs text-muted">{{ lessonsDone }}/{{ lessons.length }}</span>
           </NuxtLink>
         </li>
         <li v-for="track in index.challenges" :key="track.id">
@@ -43,7 +43,7 @@ const doneIn = (items: { id: string }[]) => items.filter((i) => isDone(`challeng
           >
             <span class="font-semibold group-hover:text-accent">{{ track.title }}</span>
             <span class="text-muted">{{ track.blurb }}</span>
-            <span class="tabular text-sm text-muted">{{ doneIn(track.items) }} / {{ track.items.length }}</span>
+            <span class="tabular font-mono text-xs text-muted">{{ doneIn(track.items) }}/{{ track.items.length }}</span>
           </NuxtLink>
         </li>
       </ul>

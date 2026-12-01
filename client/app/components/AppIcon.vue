@@ -4,6 +4,12 @@ const props = defineProps<{ name: keyof typeof paths; size?: number }>()
 
 const paths = {
   check: 'M20 6 9 17l-5-5',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.3-4.3',
+  sidebar: 'M3 4h18v16H3zM9 4v16',
+  terminal: 'M4 17l6-5-6-5M12 19h8',
+  'chevron-right': 'M9 6l6 6-6 6',
+  'chevron-down': 'M6 9l6 6 6-6',
+  circle: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z',
   'arrow-left': 'M19 12H5M12 19l-7-7 7-7',
   'arrow-right': 'M5 12h14M12 5l7 7-7 7',
   play: 'M7 4.5v15l12-7.5z',

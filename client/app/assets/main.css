@@ -1,60 +1,101 @@
 @import 'tailwindcss';
 
-/* Design tokens. Components use them through the Tailwind colors below
-   (bg-panel, text-muted, border-line, ...), so dark mode is a token swap. */
-:root {
-  --bg: #fbfaf7;
-  --panel: #ffffff;
-  --sunken: #f3f1ec;
-  --code-bg: #ffffff;
-  --text: #1d2125;
-  --muted: #5f6873;
-  --line: #e2e0da;
-  --accent: #2459c7;
-  --accent-ink: #ffffff;
-  --accent-soft: #e8effc;
-  --good: #1a7a43;
-  --good-soft: #e5f4ea;
-  --bad: #b8322a;
-  --bad-soft: #fbeceb;
-  color-scheme: light;
+/* JetBrains Mono, self-hosted (variable: one file per subset covers every weight). */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('./fonts/jetbrains-mono-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('./fonts/jetbrains-mono-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: #15171b;
-    --panel: #1c1f25;
-    --sunken: #121417;
-    --code-bg: #282c34;
-    --text: #e6e8eb;
-    --muted: #9ba4ae;
-    --line: #2e333b;
-    --accent: #7aa8ff;
-    --accent-ink: #0d1626;
-    --accent-soft: #1e2a40;
-    --good: #5bc98a;
-    --good-soft: #17301f;
-    --bad: #ff8a7d;
-    --bad-soft: #3a1d1b;
-    color-scheme: dark;
+/* Design tokens: an editor-style workspace, dark first. Components use them
+   through the Tailwind colors below (bg-panel, text-muted, border-line, ...),
+   so light and dark are a token swap. --hl is the "you are here" marker. */
+:root {
+  --bg: #0e1014;
+  --panel: #14171c;
+  --sunken: #0a0c0f;
+  --code-bg: #14171c;
+  --text: #d9dee4;
+  --muted: #8d959f;
+  --line: #242a32;
+  --accent: #5aa7ff;
+  --accent-ink: #06121f;
+  --accent-soft: #15243a;
+  --hl: #f2c94c;
+  --good: #4fd18b;
+  --good-soft: #10291c;
+  --bad: #ff7b72;
+  --bad-soft: #33171a;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --bg: #f5f6f8;
+    --panel: #ffffff;
+    --sunken: #eceef2;
+    --code-bg: #ffffff;
+    --text: #1d2228;
+    --muted: #59616b;
+    --line: #dde1e6;
+    --accent: #0b5fcc;
+    --accent-ink: #ffffff;
+    --accent-soft: #e3edfb;
+    --hl: #a36a00;
+    --good: #12733d;
+    --good-soft: #e2f3e8;
+    --bad: #b42318;
+    --bad-soft: #fbe9e7;
+    color-scheme: light;
   }
 }
 
+:root[data-theme='light'] {
+  --bg: #f5f6f8;
+  --panel: #ffffff;
+  --sunken: #eceef2;
+  --code-bg: #ffffff;
+  --text: #1d2228;
+  --muted: #59616b;
+  --line: #dde1e6;
+  --accent: #0b5fcc;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3edfb;
+  --hl: #a36a00;
+  --good: #12733d;
+  --good-soft: #e2f3e8;
+  --bad: #b42318;
+  --bad-soft: #fbe9e7;
+  color-scheme: light;
+}
+
 :root[data-theme='dark'] {
-  --bg: #15171b;
-  --panel: #1c1f25;
-  --sunken: #121417;
-  --code-bg: #282c34;
-  --text: #e6e8eb;
-  --muted: #9ba4ae;
-  --line: #2e333b;
-  --accent: #7aa8ff;
-  --accent-ink: #0d1626;
-  --accent-soft: #1e2a40;
-  --good: #5bc98a;
-  --good-soft: #17301f;
-  --bad: #ff8a7d;
-  --bad-soft: #3a1d1b;
+  --bg: #0e1014;
+  --panel: #14171c;
+  --sunken: #0a0c0f;
+  --code-bg: #14171c;
+  --text: #d9dee4;
+  --muted: #8d959f;
+  --line: #242a32;
+  --accent: #5aa7ff;
+  --accent-ink: #06121f;
+  --accent-soft: #15243a;
+  --hl: #f2c94c;
+  --good: #4fd18b;
+  --good-soft: #10291c;
+  --bad: #ff7b72;
+  --bad-soft: #33171a;
   color-scheme: dark;
 }
 
@@ -69,12 +110,13 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-hl: var(--hl);
   --color-good: var(--good);
   --color-good-soft: var(--good-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 
 @layer base {
@@ -83,7 +125,8 @@
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
-    line-height: 1.55;
+    font-size: 15px;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
   ::selection {
@@ -113,6 +156,16 @@
   }
   .tabular {
     font-variant-numeric: tabular-nums;
+  }
+  /* Show the characters learners type: no ligatures turning == or != into symbols. */
+  code,
+  pre,
+  kbd,
+  .kbd,
+  .cm-content,
+  .font-mono {
+    font-variant-ligatures: none;
+    font-feature-settings: 'calt' 0;
   }
 }
 
@@ -149,6 +202,9 @@
   }
   .label {
     @apply mb-1 block text-sm font-semibold;
+  }
+  .kbd {
+    @apply inline-flex min-w-[1.25rem] items-center justify-center rounded border border-line bg-sunken px-1 font-mono text-[11px] leading-[18px] text-muted;
   }
   .tag {
     @apply rounded-full bg-accent-soft px-2 py-px text-xs text-ink;

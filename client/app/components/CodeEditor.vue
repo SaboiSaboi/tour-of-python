@@ -7,7 +7,7 @@ import { python } from '@codemirror/lang-python'
 import { oneDark } from '@codemirror/theme-one-dark'
 
 const props = defineProps<{ modelValue: string; readonly?: boolean; label?: string }>()
-const emit = defineEmits<{ 'update:modelValue': [value: string]; run: [] }>()
+const emit = defineEmits<{ 'update:modelValue': [value: string]; run: []; check: [] }>()
 
 // Not a .client component on purpose: Nuxt's client-only wrapper renders a
 // placeholder first, so the element doesn't exist yet in onMounted. The app
@@ -29,7 +29,16 @@ onMounted(() => {
       extensions: [
         basicSetup,
         python(),
-        keymap.of([indentWithTab, { key: 'Mod-Enter', run: () => (emit('run'), true) }]),
+        keymap.of([
+          indentWithTab,
+          { key: 'Mod-Shift-Enter', run: () => (emit('check'), true) },
+          { key: 'Mod-Enter', run: () => (emit('run'), true) },
+        ]),
+        // Blend into the panel around it, in both themes.
+        EditorView.theme({
+          '&': { backgroundColor: 'var(--code-bg)' },
+          '.cm-gutters': { backgroundColor: 'var(--code-bg)', border: 'none' },
+        }),
         theme.of(themeFor()),
         editable.of(editableFor()),
         EditorView.contentAttributes.of({ 'aria-label': props.label || 'Code editor' }),
@@ -60,7 +69,7 @@ onBeforeUnmount(() => view?.destroy())
 </script>
 
 <template>
-  <div ref="host" class="code-editor h-full overflow-hidden rounded-lg border border-line bg-code" :class="{ 'opacity-85': readonly }" />
+  <div ref="host" class="code-editor h-full overflow-hidden bg-code" :class="{ 'opacity-85': readonly }" />
 </template>
 
 <style scoped>
