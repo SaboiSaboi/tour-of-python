@@ -27,7 +27,8 @@ export const loadChallenge = (id: string) => fetchJson<Challenge>(`challenges/${
 export function renderMarkdown(md: string): string {
   const html = DOMPurify.sanitize(marked.parse(md, { async: false }) as string)
   // Site links in content are written from the root ("/challenges"). Prefix
-  // the base path so they also work under /tour-of-python/ on GitHub Pages.
+  // the base path so they also work when a fork is served from a subpath,
+  // like /tour-of-python/ on a github.io project page.
   const base = useRuntimeConfig().app.baseURL
   return base === '/' ? html : html.replace(/href="\/(?!\/)/g, `href="${base}`)
 }
