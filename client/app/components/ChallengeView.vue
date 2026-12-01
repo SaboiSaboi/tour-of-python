@@ -55,7 +55,7 @@ function onResult(outcome: RunOutcome, files: Files) {
 <template>
   <div class="grid w-full grid-cols-[minmax(0,1fr)] gap-4 p-4 lg:h-full lg:grid-cols-[minmax(320px,0.9fr)_minmax(0,1.1fr)]">
     <section class="min-w-0 lg:overflow-auto lg:pr-1">
-      <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
+      <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] text-muted">
         <NuxtLink :to="backTo || '/challenges'" class="inline-flex items-center gap-1">
           <AppIcon name="arrow-left" :size="14" /> {{ backLabel || 'Challenges' }}
         </NuxtLink>

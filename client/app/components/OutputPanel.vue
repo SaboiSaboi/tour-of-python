@@ -5,9 +5,13 @@ defineProps<{ outcome: RunOutcome | null; running: boolean }>()
 </script>
 
 <template>
-  <div class="h-full overflow-auto rounded-lg border border-line bg-panel px-3.5 py-3 text-sm" aria-live="polite">
+  <div class="flex h-full min-h-0 flex-col">
+  <div class="flex h-7 shrink-0 items-center gap-2 px-3 font-mono text-[11px] font-semibold tracking-wide text-muted">
+    <AppIcon name="terminal" :size="12" /> OUTPUT
+  </div>
+  <div class="min-h-0 flex-1 overflow-auto px-3.5 pb-3 text-sm" aria-live="polite" data-testid="output">
     <p v-if="running" class="text-muted">Running…</p>
-    <p v-else-if="!outcome" class="text-muted">Output appears here. Ctrl/Cmd + Enter runs.</p>
+    <p v-else-if="!outcome" class="font-mono text-[13px] text-muted">Output appears here when you run the code.</p>
 
     <p v-else-if="outcome.kind === 'stopped'" class="text-bad">{{ outcome.message }}</p>
 
@@ -52,6 +56,7 @@ defineProps<{ outcome: RunOutcome | null; running: boolean }>()
         </ul>
       </template>
     </template>
+  </div>
   </div>
 </template>
 

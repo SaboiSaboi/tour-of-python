@@ -21,14 +21,14 @@ const waitReady = () => p.waitForFunction(() => !document.body.innerText.include
 await p.goto(BASE + '/tour/01-welcome/01-hello'); await waitReady()
 await p.getByRole('button', { name: 'Run', exact: true }).click()
 await p.waitForFunction(() => !document.body.innerText.includes('Running…'), null, { timeout: 30000 })
-const out = await p.locator('div.bg-panel[aria-live=polite]').innerText()
+const out = await p.locator('[data-testid=output]').innerText()
 ok('tour lesson runs', out.trim().length > 0 && !out.includes('Output appears here'), JSON.stringify(out.slice(0, 60)))
 
 // 2. Repo challenge: starter fails its tests
 await p.goto(BASE + '/challenges/algorithms/merge-bookings'); await waitReady()
 await p.getByRole('button', { name: 'Run tests' }).click()
 await p.getByText(/tests passed/).waitFor({ timeout: 60000 })
-ok('challenge starter fails', /\d+ of \d+ tests passed/.test(await p.locator('div.bg-panel[aria-live=polite]').innerText()))
+ok('challenge starter fails', /\d+ of \d+ tests passed/.test(await p.locator('[data-testid=output]').innerText()))
 
 // 3. Builder: check, then save and play
 await p.goto(BASE + '/create'); await waitReady()
