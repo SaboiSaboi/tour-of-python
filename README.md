@@ -15,7 +15,7 @@ ready for technical interviews.
 
 ## Why
 
-- **Free forever.** No paywall, no premium tier, no ads.
+- **Free and open source.** No ads. The code is MIT and the lessons are CC BY.
 - **No account.** Open the page and start. Progress is saved in your browser.
 - **Your code never leaves your browser.** Python runs in
   [Pyodide](https://pyodide.org) inside a Web Worker. There is no server

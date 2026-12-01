@@ -7,7 +7,7 @@ const challenges = index.challenges.reduce((n, t) => n + t.items.length, 0)
 const faqs = [
   {
     q: 'Is it really free?',
-    a: "Yes, for everyone, for good. There is no paid plan, no trial, and no ads. It costs almost nothing to run, because it's a static site: your own browser does all the work.",
+    a: "Yes. There's no paid plan, no trial and no ads. It costs almost nothing to run, because it's a static site: your own browser does all the work.",
   },
   {
     q: 'Do I need an account?',
