@@ -1,6 +1,9 @@
 <script setup lang="ts">
 const index = await loadIndex()
-const repoUrl = useRuntimeConfig().public.repoUrl
+const config = useRuntimeConfig()
+const repoUrl = config.public.repoUrl
+const notices = `${config.app.baseURL}licenses/third-party.txt`
+const fontLicense = `${config.app.baseURL}licenses/JetBrainsMono-OFL.txt`
 const lessons = index.tour.reduce((n, c) => n + c.lessons.length, 0)
 const challenges = index.challenges.reduce((n, t) => n + t.items.length, 0)
 
@@ -93,6 +96,10 @@ useHead({ title: 'About · Tour of Python' })
           <a href="https://codemirror.net" target="_blank" rel="noopener">CodeMirror</a>,
           <a href="https://nuxt.com" target="_blank" rel="noopener">Nuxt</a> and
           <a href="https://tailwindcss.com" target="_blank" rel="noopener">Tailwind CSS</a>.
+        </p>
+        <p>
+          Those projects keep their own licenses. See the <a :href="notices" target="_blank" rel="noopener">third-party notices</a>
+          and the <a :href="fontLicense" target="_blank" rel="noopener">JetBrains Mono font license</a>.
         </p>
       </div>
 
