@@ -37,6 +37,7 @@ export function licenseNotices(): Plugin {
         '',
         'The site bundles the packages below. Each is listed with its license.',
         'The JetBrains Mono font is under the SIL Open Font License 1.1: see JetBrainsMono-OFL.txt.',
+        'Many icons follow Lucide (ISC) and Feather (MIT): see Lucide-ISC.txt.',
         'Pyodide is loaded from its CDN and is not redistributed here.',
       ].join('\n')
       const body = entries.map((e) => `${'='.repeat(72)}\n${e.name} ${e.version} (${e.license})\n${'='.repeat(72)}\n\n${e.text}`)

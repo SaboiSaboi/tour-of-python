@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// One small stroke icon set, drawn on a 24px grid at 2px stroke.
+// One small stroke icon set, drawn on a 24px grid at 2px stroke. Many paths
+// follow Lucide (ISC) and Feather (MIT): see public/licenses/Lucide-ISC.txt.
 const props = defineProps<{ name: keyof typeof paths; size?: number }>()
 
 const paths = {

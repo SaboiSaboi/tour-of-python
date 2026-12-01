@@ -118,6 +118,8 @@ CI runs `check_all.py` on every pull request.
 - Write tickets like a real work ticket: what is wrong or what is needed, not
   how to fix it. Save the how for hints and `WHY.md`.
 - Your own work only. Don't copy problems from paid sites or books.
+- A challenge from a real interview is welcome. Rewrite it in your own words,
+  and don't share questions you agreed to keep private.
 
 ## Changing the app
 
@@ -158,6 +160,7 @@ CI runs `check_all.py` on every pull request.
 
 ## License
 
-By contributing, you agree that your code is released under the
-[MIT License](LICENSE) and your content (anything under `content/`) under
+By contributing, you agree that your code (including `.py` files under
+`content/`) is released under the [MIT License](LICENSE), and your writing
+under `content/` (`.md` and `.json` files) under
 [CC BY 4.0](content/LICENSE.md).

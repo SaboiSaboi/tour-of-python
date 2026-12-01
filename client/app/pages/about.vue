@@ -4,6 +4,7 @@ const config = useRuntimeConfig()
 const repoUrl = config.public.repoUrl
 const notices = `${config.app.baseURL}licenses/third-party.txt`
 const fontLicense = `${config.app.baseURL}licenses/JetBrainsMono-OFL.txt`
+const iconLicense = `${config.app.baseURL}licenses/Lucide-ISC.txt`
 const lessons = index.tour.reduce((n, c) => n + c.lessons.length, 0)
 const challenges = index.challenges.reduce((n, t) => n + t.items.length, 0)
 
@@ -30,7 +31,7 @@ const faqs = [
   },
   {
     q: 'Can my school, bootcamp or company use it?',
-    a: 'Yes. The code is MIT licensed and the lessons and challenges are CC BY 4.0. Host your own copy, add your own challenges, or fork it for your team. Credit is appreciated.',
+    a: 'Yes. All the code, including exercises and solutions, is MIT licensed. The lesson and challenge writing is CC BY 4.0. Host your own copy, add your own challenges, or fork it for your team. Credit is appreciated.',
   },
 ]
 
@@ -99,7 +100,8 @@ useHead({ title: 'About · Tour of Python' })
         </p>
         <p>
           Those projects keep their own licenses. See the <a :href="notices" target="_blank" rel="noopener">third-party notices</a>
-          and the <a :href="fontLicense" target="_blank" rel="noopener">JetBrains Mono font license</a>.
+          the <a :href="fontLicense" target="_blank" rel="noopener">JetBrains Mono font license</a> and the
+          <a :href="iconLicense" target="_blank" rel="noopener">Lucide and Feather icon license</a>.
         </p>
       </div>
 
