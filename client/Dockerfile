@@ -23,7 +23,7 @@ COPY client ./
 RUN npm run generate
 
 # Serve stage
-FROM nginx:1.27-alpine
+FROM nginx:1.31-alpine
 
 COPY client/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/client/.output/public /usr/share/nginx/html
