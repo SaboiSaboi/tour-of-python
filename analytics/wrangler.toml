@@ -10,8 +10,8 @@ ALLOWED_ORIGINS = "https://tourofpython.dev,https://www.tourofpython.dev"
 [[d1_databases]]
 binding = "DB"
 database_name = "analytics"
-# From `npx wrangler d1 create analytics`. Placeholder for local dev.
-database_id = "00000000-0000-0000-0000-000000000000"
+# From `npx wrangler d1 create analytics`. Forks: replace with your own.
+database_id = "b5f109dc-ba66-47a0-bcf0-f04dd0ce995b"
 
 # Delete counts older than about 13 months, once a day.
 [triggers]
