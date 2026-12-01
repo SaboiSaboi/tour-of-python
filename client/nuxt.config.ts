@@ -45,6 +45,10 @@ export default defineNuxtConfig({
     public: {
       // Override with NUXT_PUBLIC_REPO_URL when building a fork.
       repoUrl: 'https://github.com/SaboiSaboi/tour-of-python',
+      // Usage counts collector (analytics/ in the repo), like
+      // https://<worker>/e. Empty means off (local dev, forks). Set
+      // NUXT_PUBLIC_ANALYTICS_URL at build time to turn it on.
+      analyticsUrl: '',
     },
   },
   app: {

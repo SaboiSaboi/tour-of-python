@@ -36,6 +36,7 @@ async function copyPrompt() {
   try {
     await navigator.clipboard.writeText(pastePrompt.value)
     promptCopied.value = true
+    track('interview-prompt-copied')
     setTimeout(() => (promptCopied.value = false), 2000)
   } catch {
     error.value = 'Copy failed. Open "Show the prompt", select it, and copy it by hand.'
@@ -45,6 +46,7 @@ async function usePasted() {
   error.value = ''
   try {
     await accept(parsePastedInterview(pasted.value))
+    track('interview-generated', 'paste')
     pasted.value = ''
   } catch (err) {
     error.value = err instanceof Error ? err.message : String(err)
@@ -89,6 +91,7 @@ async function useKey() {
         onProgress: (n) => (chars.value = n),
       }),
     )
+    track('interview-generated', 'own-key')
   } catch (err) {
     error.value = err instanceof InterviewError ? err.message : `Something went wrong: ${String(err)}`
   } finally {
@@ -136,6 +139,7 @@ const checking = computed(() => rounds.value.some((r) => r.status === 'checking'
 function start() {
   const slugs = readyRounds.value.map((r) => save(r.challenge!, 'interview', true))
   if (!slugs.length) return
+  track('interview-started', String(slugs.length))
   const [first, ...rest] = slugs
   navigateTo({ path: `/mine/${first}`, query: { round: '1', of: String(slugs.length), next: rest.join(','), interview: '1' } })
 }

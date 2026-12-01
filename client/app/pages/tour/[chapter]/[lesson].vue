@@ -15,6 +15,7 @@ const chapter = index.tour.find((c) => c.id === route.params.chapter)
 
 const { isDone, markDone } = useProgress()
 const showSolution = ref(false)
+watch(showSolution, (on) => on && track('solution-shown', lesson.id))
 const scriptFile = 'main.py' in lesson.files ? 'main.py' : Object.keys(lesson.files)[0]
 
 function onResult(outcome: RunOutcome) {

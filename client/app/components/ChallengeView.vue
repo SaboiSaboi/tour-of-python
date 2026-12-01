@@ -21,6 +21,7 @@ const timer = ref<{ elapsedMinutes: () => number } | null>(null)
 function toggleInterview() {
   if (interview.value) lastRun.value = { minutes: timer.value?.elapsedMinutes() ?? 0, target: meta.minutes || 0 }
   else {
+    if (countId) track('interview-mode', countId)
     lastRun.value = null
     showSolution.value = false
     hintsShown.value = 0
@@ -30,6 +31,12 @@ function toggleInterview() {
 
 const hintsShown = ref(0)
 const showSolution = ref(false)
+// Lots of hint or solution views on one challenge means it's too hard or unclear.
+const countId = repoId(progressKey)
+if (countId) {
+  watch(hintsShown, (n, old) => n > old && track('hint-shown', `${countId}/${n}`))
+  watch(showSolution, (on) => on && track('solution-shown', countId))
+}
 const explanation = ref(loadDraft<string>(`${progressKey}:explain`, ''))
 watch(explanation, (v) => saveDraft(`${progressKey}:explain`, v))
 const solutionLocked = computed(() => interview.value || (Boolean(meta.explain) && explanation.value.trim().length < 30))
