@@ -6,7 +6,7 @@
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 [![Lessons: CC BY 4.0](https://img.shields.io/badge/lessons-CC%20BY%204.0-lightgrey.svg)](content/LICENSE.md)
 
-**Try it: <https://saboisaboi.github.io/tour-of-python/>**
+**Try it: <https://tourofpython.dev>**
 
 A tour of Python in the style of the Go tour, plus interview practice: fix
 planted bugs, speed up slow code, solve algorithm problems and sketch system
