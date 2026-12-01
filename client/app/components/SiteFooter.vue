@@ -4,7 +4,7 @@ const repoUrl = useRuntimeConfig().public.repoUrl
 
 <template>
   <footer class="mt-auto border-t border-line">
-    <div class="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-6 text-sm text-muted">
+    <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-6 sm:px-6 text-sm text-muted">
       <span>Free and open source. No account, no tracking.</span>
       <nav class="flex flex-wrap gap-x-4 gap-y-1 sm:ml-auto" aria-label="Footer">
         <NuxtLink to="/about" class="text-muted hover:text-ink">About</NuxtLink>

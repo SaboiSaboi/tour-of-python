@@ -155,7 +155,8 @@ useHead({ title: 'Practice interview · Tour of Python' })
 </script>
 
 <template>
-  <div class="page max-w-4xl">
+  <div class="page grid gap-12 lg:grid-cols-[minmax(0,1fr)_17rem]">
+    <div class="min-w-0 max-w-3xl">
     <h1 class="text-3xl font-bold tracking-tight">Practice interview</h1>
     <p class="mt-2 max-w-[64ch] text-muted">
       Paste the job you're applying for. An AI writes the coding rounds that job's interviewers would likely set, in that job's
@@ -301,6 +302,33 @@ useHead({ title: 'Practice interview · Tour of Python' })
         you can retake them, share them, or send a good one to the repo.
       </p>
     </section>
+    </div>
+
+    <aside class="hidden lg:block">
+      <div class="sticky top-6 grid gap-6 text-sm">
+        <section>
+          <h2 class="font-mono text-[11px] font-semibold tracking-wide text-muted">HOW IT WORKS</h2>
+          <ol class="mt-3 grid gap-3">
+            <li v-for="(step, i) in [
+              'Paste the job description.',
+              'Copy the prompt into any AI chat, and paste its reply back.',
+              'Each round is run here: the starter must fail and the solution must pass.',
+              'Take the rounds in order. The clock runs, hints and solutions stay hidden.',
+            ]" :key="i" class="flex gap-3">
+              <span class="tabular font-mono text-xs text-muted">{{ String(i + 1).padStart(2, '0') }}</span>
+              <span>{{ step }}</span>
+            </li>
+          </ol>
+        </section>
+        <section class="border-t border-line pt-5">
+          <h2 class="font-mono text-[11px] font-semibold tracking-wide text-muted">WHERE YOUR DATA GOES</h2>
+          <p class="mt-3 text-muted">
+            Nowhere, unless you send it. The job description stays in this browser. Only the prompt you copy goes to the AI you
+            choose. Code runs in your browser, never on a server.
+          </p>
+        </section>
+      </div>
+    </aside>
   </div>
   <SiteFooter />
 </template>
