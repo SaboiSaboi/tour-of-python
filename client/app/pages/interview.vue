@@ -253,7 +253,7 @@ useHead({ title: 'Practice interview · Tour of Python' })
       <p v-if="error" class="callout-bad mt-4" role="alert">{{ error }}</p>
     </section>
 
-    <section v-if="rounds.length" class="mt-12 border-t border-line pt-8">
+    <section v-if="rounds.length" class="mt-12 border-t border-line pt-8" data-testid="rounds">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-2xl font-bold tracking-tight">Your interview</h2>
         <button class="btn btn-quiet" @click="clearAll"><AppIcon name="x" :size="14" /> Clear</button>
