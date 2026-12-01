@@ -5,10 +5,10 @@ solutions, hints and reference designs) are licensed under the
 [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/)
 (CC BY 4.0).
 
-Copyright (c) 2026 the Tour of Python contributors.
+Copyright (c) 2026 Kezman Saboi and contributors.
 
 You may share and adapt this content for any purpose, including commercially,
-as long as you give credit to "the Tour of Python contributors", link to the
+as long as you give credit to "Kezman Saboi and the Tour of Python contributors", link to the
 license, and say if you made changes.
 
 Full legal text: <https://creativecommons.org/licenses/by/4.0/legalcode>
