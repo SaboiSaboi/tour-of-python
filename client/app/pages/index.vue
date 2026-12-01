@@ -22,7 +22,7 @@ const doneIn = (items: { id: string }[]) => items.filter((i) => isDone(`challeng
         <NuxtLink v-if="firstUndone" :to="`/tour/${firstUndone.id}`" class="btn btn-primary px-4 py-2 text-base">
           {{ lessonsDone ? 'Continue the tour' : 'Start the tour' }} <AppIcon name="arrow-right" />
         </NuxtLink>
-        <NuxtLink to="/interview" class="btn px-4 py-2 text-base"><AppIcon name="briefcase" /> Practise for a specific job</NuxtLink>
+        <NuxtLink to="/interview" class="btn px-4 py-2 text-base">Practise for a specific job</NuxtLink>
       </div>
     </section>
 
@@ -51,7 +51,7 @@ const doneIn = (items: { id: string }[]) => items.filter((i) => isDone(`challeng
 
     <section class="mt-12 grid gap-8 sm:grid-cols-3">
       <div>
-        <h2 class="flex items-center gap-2 font-semibold"><AppIcon name="briefcase" /> Practise for your job</h2>
+        <h2 class="font-semibold">Practise for your job</h2>
         <p class="mt-1 text-sm text-muted">
           Paste a job description. Any AI chat writes the coding rounds that job would set, checked here, then taken against the clock.
           No account or key needed.
@@ -59,7 +59,7 @@ const doneIn = (items: { id: string }[]) => items.filter((i) => isDone(`challeng
         <NuxtLink to="/interview" class="mt-2 inline-flex items-center gap-1 text-sm">Start a practice interview <AppIcon name="arrow-right" :size="14" /></NuxtLink>
       </div>
       <div>
-        <h2 class="flex items-center gap-2 font-semibold"><AppIcon name="plus" /> Write a challenge</h2>
+        <h2 class="font-semibold">Write a challenge</h2>
         <p class="mt-1 text-sm text-muted">
           Build one in the browser. It checks that the starter fails and your solution passes. Share it as a link, or send it to the
           repo.
@@ -67,7 +67,7 @@ const doneIn = (items: { id: string }[]) => items.filter((i) => isDone(`challeng
         <NuxtLink to="/create" class="mt-2 inline-flex items-center gap-1 text-sm">Open the builder <AppIcon name="arrow-right" :size="14" /></NuxtLink>
       </div>
       <div>
-        <h2 class="flex items-center gap-2 font-semibold"><AppIcon name="github" /> Free for everyone</h2>
+        <h2 class="font-semibold">Free for everyone</h2>
         <p class="mt-1 text-sm text-muted">
           No account, no paywall, no ads. The code is MIT and the lessons are CC BY. Fix a typo, add a challenge, or fork it for your
           team.
