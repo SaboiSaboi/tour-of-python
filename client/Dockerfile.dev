@@ -1,6 +1,6 @@
 # Nuxt dev container. The repo is bind-mounted at /app (see
 # docker-compose.yml), so this image only needs Node and Python.
-FROM node:22-alpine
+FROM node:25-alpine
 
 # python3 lets `make check` run runner/runner.py inside the container,
 # so exercises can be verified without Python on the host.
