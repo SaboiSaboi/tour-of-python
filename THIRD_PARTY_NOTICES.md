@@ -1,14 +1,23 @@
 # Third-party notices
 
-Tour of Python's own code is MIT (`LICENSE`) and its lessons are CC BY 4.0
-(`content/LICENSE.md`). The site also includes work by others, under their
-own licenses.
+Tour of Python's own code is MIT (`LICENSE`) and its lesson writing is
+CC BY 4.0 (`content/LICENSE.md`). The site also includes work by others,
+under their own licenses.
 
 ## Font
 
 JetBrains Mono, copyright 2020 The JetBrains Mono Project Authors, under the
 SIL Open Font License 1.1. The license text ships with the site at
 `/licenses/JetBrainsMono-OFL.txt` (source: `client/public/licenses/`).
+
+## Icons
+
+Many paths in `client/app/components/AppIcon.vue` follow Lucide (ISC,
+copyright Lucide Icons and Contributors) and Feather (MIT, copyright Cole
+Bemis). The license text ships with the site at `/licenses/Lucide-ISC.txt`.
+
+The GitHub mark links to the project's repository, as GitHub's logo
+guidelines allow. The site does not use the Python logo.
 
 ## npm packages
 

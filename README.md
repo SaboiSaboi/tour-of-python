@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/SaboiSaboi/tour-of-python/actions/workflows/ci.yml/badge.svg)](https://github.com/SaboiSaboi/tour-of-python/actions/workflows/ci.yml)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
-[![Content: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey.svg)](content/LICENSE.md)
+[![Lessons: CC BY 4.0](https://img.shields.io/badge/lessons-CC%20BY%204.0-lightgrey.svg)](content/LICENSE.md)
 
 **Try it: <https://saboisaboi.github.io/tour-of-python/>**
 
@@ -150,7 +150,8 @@ Built with Nuxt 4 (SPA), Tailwind CSS 4, CodeMirror 6 and Pyodide.
 ## License
 
 - Code: [MIT](LICENSE).
-- Content (everything under `content/`): [CC BY 4.0](content/LICENSE.md).
+- Lessons and other writing under `content/` (`.md` and `.json` files): [CC BY 4.0](content/LICENSE.md).
+- Python files under `content/` (starters, tests, solutions): MIT, like the rest of the code.
 - Third-party software (font and libraries): [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Copyright (c) 2026 The Tour of Python Authors.
