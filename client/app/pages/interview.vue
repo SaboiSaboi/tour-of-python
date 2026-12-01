@@ -240,7 +240,7 @@ useHead({ title: 'Practice interview · Tour of Python' })
           </p>
           <div class="flex flex-wrap items-center gap-2">
             <button class="btn" :disabled="busy || !jdReady || !apiKey.trim()" @click="useKey">
-              <AppIcon name="sparkles" :size="14" /> {{ busy ? 'Writing…' : 'Write my interview' }}
+              <AppIcon name="play" :size="14" /> {{ busy ? 'Writing…' : 'Write my interview' }}
             </button>
             <button v-if="busy" class="btn" @click="abort?.abort()"><AppIcon name="stop" :size="14" /> Stop</button>
             <span v-if="busy" class="tabular text-[13px] text-muted" aria-live="polite">

@@ -22,7 +22,7 @@ const doneIn = (items: { id: string }[]) => items.filter((i) => isDone(`challeng
         <NuxtLink v-if="firstUndone" :to="`/tour/${firstUndone.id}`" class="btn btn-primary px-4 py-2 text-base">
           {{ lessonsDone ? 'Continue the tour' : 'Start the tour' }} <AppIcon name="arrow-right" />
         </NuxtLink>
-        <NuxtLink to="/interview" class="btn px-4 py-2 text-base"><AppIcon name="sparkles" /> Practise for a specific job</NuxtLink>
+        <NuxtLink to="/interview" class="btn px-4 py-2 text-base"><AppIcon name="briefcase" /> Practise for a specific job</NuxtLink>
       </div>
     </section>
 
@@ -51,7 +51,7 @@ const doneIn = (items: { id: string }[]) => items.filter((i) => isDone(`challeng
 
     <section class="mt-12 grid gap-8 sm:grid-cols-3">
       <div>
-        <h2 class="flex items-center gap-2 font-semibold"><AppIcon name="sparkles" /> Practise for your job</h2>
+        <h2 class="flex items-center gap-2 font-semibold"><AppIcon name="briefcase" /> Practise for your job</h2>
         <p class="mt-1 text-sm text-muted">
           Paste a job description. Any AI chat writes the coding rounds that job would set, checked here, then taken against the clock.
           No account or key needed.
