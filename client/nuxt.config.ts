@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
+import { licenseNotices } from './scripts/license-notices'
 
 // Every lesson and challenge route, so static hosts (GitHub Pages, nginx)
 // serve each one with a 200 instead of a 404 fallback.
@@ -20,7 +21,7 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   css: ['~/assets/main.css'],
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), licenseNotices()],
   },
   nitro: {
     prerender: { routes: contentRoutes() },
