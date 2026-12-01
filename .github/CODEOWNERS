@@ -1,0 +1,8 @@
+# Every change needs a maintainer's review. Add people here as the project grows.
+*                   @SaboiSaboi
+
+# Changes to CI, the runner and the browser worker affect what runs for
+# everyone, so they always need a maintainer.
+/.github/           @SaboiSaboi
+/runner/            @SaboiSaboi
+/client/public/pyodide-worker.js  @SaboiSaboi
