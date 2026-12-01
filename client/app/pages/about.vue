@@ -7,7 +7,7 @@ const challenges = index.challenges.reduce((n, t) => n + t.items.length, 0)
 const faqs = [
   {
     q: 'Is it really free?',
-    a: "Yes, for everyone, for good. There is no paid plan, no trial, and no ads. It costs almost nothing to run, because it's a static site: your own browser does all the work.",
+    a: "Yes. There's no paid plan, no trial and no ads. It costs almost nothing to run, because it's a static site: your own browser does all the work.",
   },
   {
     q: 'Do I need an account?',
@@ -15,7 +15,7 @@ const faqs = [
   },
   {
     q: 'Does my code get uploaded anywhere?',
-    a: "No. Python runs inside your browser with Pyodide, in a background worker. There's no server that runs code, and no analytics. The only time anything leaves your browser is when you choose to send a prompt to an AI for a practice interview.",
+    a: "No. Python runs inside your browser with Pyodide, in a background worker. There's no server that runs code, and no analytics. The app doesn't upload your code or answers. Things leave your browser when you choose to send them: a challenge link you share, or a prompt you give an AI for a practice interview.",
   },
   {
     q: 'Do I need an AI or an API key?',
@@ -85,7 +85,7 @@ useHead({ title: 'About · Tour of Python' })
       <div class="prose">
         <p>
           The site is static files. When you press Run, your code goes to a copy of Python running in a background worker in your
-          browser. If it loops forever, the worker is stopped and replaced, so the page never freezes. Tests are plain Python
+          browser. If it loops forever, the worker is stopped and replaced, so the page stays responsive. Tests are plain Python
           functions, and speed tests time your code on a small input and one eight times bigger, to check how it grows.
         </p>
         <p>
