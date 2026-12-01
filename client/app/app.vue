@@ -13,13 +13,13 @@ const route = useRoute()
 const fullBleed = computed(() => /^\/(tour\/[^/]+\/[^/]+|challenges\/[^/]+\/[^/]+|mine\/[^/]+|play|create)\/?$/.test(route.path))
 onMounted(() => (mod.value = modKey()))
 
-// Full names where there's room; short ones on smaller screens.
+// Four destinations. The builder lives under My challenges (and the
+// command palette); About lives in the footer and the palette.
 const links = [
-  { to: '/tour', label: 'Tour', short: 'Tour' },
-  { to: '/challenges', label: 'Challenges', short: 'Challenges' },
-  { to: '/interview', label: 'Practice interview', short: 'Interview' },
-  { to: '/create', label: 'Build', short: 'Build' },
-  { to: '/mine', label: 'My challenges', short: 'Mine' },
+  { to: '/tour', label: 'Tour' },
+  { to: '/challenges', label: 'Challenges' },
+  { to: '/interview', label: 'Interview' },
+  { to: '/mine', label: 'My challenges' },
 ]
 </script>
 
@@ -42,16 +42,12 @@ const links = [
         <NuxtLink
           v-for="l in links"
           :key="l.to"
+
           :to="l.to"
+          :class="{ 'router-link-active': l.to === '/mine' && route.path.startsWith('/create') }"
           class="relative flex h-10 shrink-0 items-center px-2.5 text-[13px] whitespace-nowrap text-muted no-underline transition-colors hover:text-ink md:h-12 [&.router-link-active]:text-ink [&.router-link-active]:after:absolute [&.router-link-active]:after:inset-x-2 [&.router-link-active]:after:bottom-0 [&.router-link-active]:after:h-0.5 [&.router-link-active]:after:rounded-full [&.router-link-active]:after:bg-accent"
         >
-          <span class="xl:hidden">{{ l.short }}</span><span class="hidden xl:inline">{{ l.label }}</span>
-        </NuxtLink>
-        <NuxtLink
-          to="/about"
-          class="relative flex h-10 shrink-0 items-center px-2.5 text-[13px] text-muted no-underline hover:text-ink sm:hidden [&.router-link-active]:text-ink [&.router-link-active]:after:absolute [&.router-link-active]:after:inset-x-2 [&.router-link-active]:after:bottom-0 [&.router-link-active]:after:h-0.5 [&.router-link-active]:after:rounded-full [&.router-link-active]:after:bg-accent"
-        >
-          About
+          {{ l.label }}
         </NuxtLink>
       </nav>
 
@@ -67,7 +63,6 @@ const links = [
       </button>
 
       <div class="flex h-12 items-center gap-1.5">
-        <NuxtLink to="/about" class="hidden h-7 items-center rounded-md px-2 text-[13px] text-muted no-underline hover:text-ink sm:flex">About</NuxtLink>
         <button class="btn btn-quiet h-8 px-2 md:h-7 md:px-1.5" :title="`Theme: ${choice}`" :aria-label="`Theme: ${choice}. Change theme`" @click="nextTheme">
           <AppIcon :name="themeIcon" />
         </button>
