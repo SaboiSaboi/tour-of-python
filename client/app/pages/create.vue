@@ -46,6 +46,7 @@ const shownOutcome = computed<RunOutcome | null>(() => (verification.value ? ver
 const savedSlug = ref(editSlug)
 function keep(andPlay = false) {
   if (problems.value.length) return
+  if (!savedSlug.value) track('challenge-built', challenge.value.track)
   savedSlug.value = save(challenge.value, editing?.origin ?? 'built', Boolean(verification.value?.ok), savedSlug.value || undefined)
   if (andPlay) navigateTo(`/mine/${savedSlug.value}`)
 }

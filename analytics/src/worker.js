@@ -1,0 +1,78 @@
+// Receives usage counts from tourofpython.dev and shows them on /stats.
+// POST /e      one count (see validate.js), from navigator.sendBeacon
+// GET  /stats  the numbers, behind a password (STATS_PASSWORD secret)
+
+import { MAX_BODY, allowedOrigin, isBot, parseCount } from './validate.js'
+import { statsPage } from './stats.js'
+
+const UPSERT = `INSERT INTO counts (day, kind, name, ref, device, n) VALUES (?, ?, ?, ?, ?, 1)
+  ON CONFLICT (day, kind, name, ref, device) DO UPDATE SET n = n + 1`
+
+async function collect(request, env) {
+  const origin = request.headers.get('Origin') || ''
+  if (!allowedOrigin(origin, env.ALLOWED_ORIGINS || '')) return new Response(null, { status: 403 })
+  const cors = { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' }
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: { ...cors, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Max-Age': '86400' } })
+  }
+  // Always 204, so a dropped count looks the same as a saved one.
+  const done = new Response(null, { status: 204, headers: cors })
+  if (isBot(request.headers.get('User-Agent'))) return done
+  const body = await request.text()
+  if (body.length > MAX_BODY) return done
+  const row = parseCount(body)
+  if (!row) return done
+  const day = new Date().toISOString().slice(0, 10)
+  await env.DB.prepare(UPSERT).bind(day, row.kind, row.name, row.ref, row.device).run()
+  return done
+}
+
+async function sha256(text) {
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+}
+
+// HTTP Basic auth: any user name, the password is the STATS_PASSWORD secret.
+async function authorized(request, env) {
+  if (!env.STATS_PASSWORD) return false
+  const header = request.headers.get('Authorization') || ''
+  if (!header.startsWith('Basic ')) return false
+  let password = ''
+  try {
+    password = atob(header.slice(6)).split(':').slice(1).join(':')
+  } catch {
+    return false
+  }
+  const [a, b] = await Promise.all([sha256(password), sha256(env.STATS_PASSWORD)])
+  return crypto.subtle.timingSafeEqual(a, b)
+}
+
+async function stats(request, env) {
+  if (!(await authorized(request, env))) {
+    return new Response('Password required.', { status: 401, headers: { 'WWW-Authenticate': 'Basic realm="Tour of Python stats"' } })
+  }
+  const days = Math.min(400, Math.max(1, Number(new URL(request.url).searchParams.get('days')) || 30))
+  const since = new Date(Date.now() - (days - 1) * 86_400_000).toISOString().slice(0, 10)
+  const { results } = await env.DB.prepare('SELECT day, kind, name, ref, device, n FROM counts WHERE day >= ?').bind(since).all()
+  return new Response(statsPage(results, days), {
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'",
+      'X-Robots-Tag': 'noindex',
+    },
+  })
+}
+
+export default {
+  async fetch(request, env) {
+    const { pathname } = new URL(request.url)
+    if (pathname === '/e' && (request.method === 'POST' || request.method === 'OPTIONS')) return collect(request, env)
+    if (pathname === '/stats' && request.method === 'GET') return stats(request, env)
+    return new Response('Not found', { status: 404 })
+  },
+
+  // Keep about 13 months of counts.
+  async scheduled(_event, env) {
+    await env.DB.prepare("DELETE FROM counts WHERE day < date('now', '-400 days')").run()
+  },
+}

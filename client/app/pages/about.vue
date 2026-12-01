@@ -19,7 +19,11 @@ const faqs = [
   },
   {
     q: 'Does my code get uploaded anywhere?',
-    a: "No. Python runs inside your browser with Pyodide, in a background worker. There's no server that runs code, and no analytics. The app doesn't upload your code or answers. Things leave your browser when you choose to send them: a challenge link you share, or a prompt you give an AI for a practice interview.",
+    a: "No. Python runs inside your browser with Pyodide, in a background worker. There's no server that runs code. The app doesn't upload your code or answers. Things leave your browser when you choose to send them: a challenge link you share, or a prompt you give an AI for a practice interview.",
+  },
+  {
+    q: 'Do you track me?',
+    a: "We count visits and a few actions, like a lesson solved or Python failing to load, with our own small counter. It uses no cookies, stores nothing in your browser, and keeps only daily totals. The counts don't include your code, answers or anything you type, and they aren't tied to you. If your browser sends Do Not Track or Global Privacy Control, nothing is counted.",
   },
   {
     q: 'Do I need an AI or an API key?',
