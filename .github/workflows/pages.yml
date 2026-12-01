@@ -32,8 +32,8 @@ jobs:
       - name: Build the static site
         run: npm run generate
         env:
-          # The site is served from https://saboisaboi.github.io/tour-of-python/
-          NUXT_APP_BASE_URL: /tour-of-python/
+          # The site is served from the root of https://tourofpython.dev/
+          NUXT_APP_BASE_URL: /
       - name: SPA fallback for deep links
         run: cp .output/public/index.html .output/public/404.html
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
