@@ -58,6 +58,9 @@ async function go(kind: 'test' | 'script') {
   const all = { ...(props.readonlyFiles || {}), ...files.value }
   const result = await run(kind, all, entry)
   outcome.value = result
+  // Tries that don't pass show where people get stuck. Repo exercises only.
+  const id = repoId(props.id)
+  if (id && kind === 'test' && (result.kind !== 'test' || !result.report.loaded || result.report.passed !== result.report.total)) track('check-failed', id)
   emit('result', result, files.value)
 }
 
