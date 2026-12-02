@@ -196,6 +196,7 @@ useHead({ title: 'Build a challenge · Tour of Python' })
         </ul>
       </div>
       <div v-else-if="status === 'loading'" class="text-[13px] text-muted">Loading Python… (about 10 MB the first time)</div>
+      <PythonLoadError v-else-if="status === 'failed'" class="!m-0" />
 
       <template v-if="verification">
         <div :class="verification.ok ? 'callout-good' : 'callout-bad'">

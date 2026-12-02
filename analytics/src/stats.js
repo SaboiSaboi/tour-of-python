@@ -15,11 +15,12 @@ function sum(rows, key) {
 }
 
 // Range labels in their natural order, not alphabetical.
-const ORDER = ['1', '2-3', '4-10', '11-plus', 'under-5s', '5-15s', '15-30s', 'over-30s', 'under-10s', '10-60s', '1-5m', '5-30m', 'over-30m', 'new', 'returning']
+const ORDER = ['ready', 'failed', '1', '2-3', '4-10', '11-plus', 'under-5s', '5-15s', '15-30s', 'over-30s', 'under-10s', '10-60s', '1-5m', '5-30m', 'over-30m', 'new', 'returning']
 const LABELS = {
   '1': '1 page', '2-3': '2–3 pages', '4-10': '4–10 pages', '11-plus': '11+ pages',
   'under-5s': 'Under 5 s', '5-15s': '5–15 s', '15-30s': '15–30 s', 'over-30s': 'Over 30 s',
   'under-10s': 'Under 10 s', '10-60s': '10–60 s', '1-5m': '1–5 min', '5-30m': '5–30 min', 'over-30m': 'Over 30 min',
+  network: 'Download blocked or dropped', memory: 'Out of memory', unsupported: 'Browser too old', other: 'Other', ready: 'Worked', failed: 'Failed again',
   new: 'New', returning: 'Returning', desktop: 'Desktop', mobile: 'Mobile', tablet: 'Tablet', unknown: 'Unknown',
 }
 const label = (k) => LABELS[k] ?? k
@@ -199,7 +200,7 @@ export function statsPage(rows, days, today = new Date().toISOString().slice(0, 
 
   const ready = total(ev('python-ready'))
   const failed = total(ev('python-failed'))
-  const special = new Set(['python-ready', 'python-failed', 'run-timeout', 'lesson-solved', 'challenge-solved', 'hint-shown', 'solution-shown', 'visitor', 'visit-end', 'visit-pages', 'visit-time', 'check-failed', 'page-error'])
+  const special = new Set(['python-ready', 'python-failed', 'python-retried', 'run-timeout', 'lesson-solved', 'challenge-solved', 'hint-shown', 'solution-shown', 'visitor', 'visit-end', 'visit-pages', 'visit-time', 'check-failed', 'page-error'])
   const features = events.filter((e) => !special.has(e.event))
 
   // Every day in the range, including days with no visits.
@@ -341,6 +342,8 @@ ${section('Challenges', 'Many failed checks, hints or solutions next to few solv
 <h2>Performance and features</h2>
 <div class="cols">
 ${section('Python load time', `${fmt(failed)} failed to load.`, bars(byOrder(sum(ev('python-ready'), (r) => r.detail)), { fmtName: (k) => esc(label(k)) }))}
+${section('Why Python failed', 'From the error, roughly; the error text is not sent. Failures before this was added show as Unknown.', bars(byCount(sum(ev('python-failed'), (r) => r.detail || 'unknown')), { fmtName: (k) => esc(k === 'unknown' ? 'Unknown' : label(k)) }))}
+${section('Try again after a failure', 'What happened when someone pressed Try again.', bars(byOrder(sum(ev('python-retried'), (r) => r.detail)), { fmtName: (k) => esc(label(k)) }))}
 ${section('Page errors by area', 'Script errors on our pages. No error text is sent.', bars(byCount(sum(ev('page-error'), (r) => r.detail)), { mono: true }))}
 ${section('Features', '', bars(byCount(sum(features, (r) => r.name)), { limit: 30, mono: true }))}
 </div>

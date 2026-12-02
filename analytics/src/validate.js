@@ -8,7 +8,7 @@ const DEVICES = new Set(['', 'mobile', 'tablet', 'desktop'])
 const PATH = /^\/(?:[a-z0-9][a-z0-9-]{0,59}(?:\/[a-z0-9][a-z0-9-]{0,59}){0,2}(?:\/\*)?)?$/
 // Events are a fixed list. The detail is a repo id, a bucket or a number.
 const EVENTS = new Set([
-  'python-ready', 'python-failed', 'run-timeout',
+  'python-ready', 'python-failed', 'python-retried', 'run-timeout',
   'lesson-solved', 'challenge-solved', 'hint-shown', 'solution-shown', 'interview-mode',
   'interview-prompt-copied', 'interview-generated', 'interview-started',
   'share-copied', 'share-opened', 'share-broken', 'zip-downloaded', 'challenge-built',

@@ -130,7 +130,8 @@ defineExpose({ files })
       <CodeEditor v-model="text" :readonly="active?.source !== 'edit'" :label="active?.label" @run="runShortcut" @check="checkShortcut" />
     </div>
     <div class="min-h-0 border-t border-line">
-      <OutputPanel :outcome="outcome" :running="running" />
+      <PythonLoadError v-if="status === 'failed'" />
+      <OutputPanel v-else :outcome="outcome" :running="running" />
     </div>
     <div class="flex items-center gap-3 border-t border-line bg-sunken px-3 py-1 font-mono text-[11px] text-muted" aria-live="polite">
       <span class="flex items-center gap-1.5" :class="{ 'text-bad': status === 'failed' }" :title="status === 'failed' ? loadError : ''">

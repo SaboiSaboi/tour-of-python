@@ -264,6 +264,7 @@ useHead({ title: 'Practice interview · Tour of Python' })
       </div>
       <p v-if="focus" class="mt-2 max-w-[68ch]">{{ focus }}</p>
       <p v-if="pyStatus === 'loading'" class="mt-1 text-[13px] text-muted">Loading Python to check the rounds… (about 10 MB the first time)</p>
+      <PythonLoadError v-else-if="pyStatus === 'failed'" class="!mx-0" />
 
       <ol class="mt-4 grid gap-2">
         <li v-for="(r, i) in rounds" :key="i" class="rounded-xl border border-line bg-panel px-4 py-3">

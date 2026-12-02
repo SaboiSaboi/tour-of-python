@@ -11,7 +11,7 @@ test('accepts the three kinds the site sends', () => {
   assert.deepEqual(ok({ k: 'visit', n: '/tour', r: 'self', d: 'mobile' }), { kind: 'visit', name: '/tour', ref: 'self', device: 'mobile' })
   assert.deepEqual(ok({ k: 'page', n: '/mine/*' }), { kind: 'page', name: '/mine/*', ref: '', device: '' })
   assert.deepEqual(ok({ k: 'event', n: 'lesson-solved/01-welcome/01-hello' }), { kind: 'event', name: 'lesson-solved/01-welcome/01-hello', ref: '', device: '' })
-  for (const n of ['python-ready/under-5s', 'hint-shown/debugging/off-by-one/2', 'interview-started/3', 'share-copied', 'visitor/returning', 'visit-pages/11-plus', 'visit-time/1-5m', 'visit-end/2-3/1-5m', 'visit-end/11-plus/over-30m', 'check-failed/02-basics/06-palindromes', 'page-error/tour']) assert.ok(ok({ k: 'event', n }), n)
+  for (const n of ['python-ready/under-5s', 'hint-shown/debugging/off-by-one/2', 'interview-started/3', 'share-copied', 'visitor/returning', 'visit-pages/11-plus', 'visit-time/1-5m', 'visit-end/2-3/1-5m', 'visit-end/11-plus/over-30m', 'check-failed/02-basics/06-palindromes', 'page-error/tour', 'python-failed/network', 'python-retried/ready']) assert.ok(ok({ k: 'event', n }), n)
   for (const n of ['/', '/tour/01-welcome/01-hello', '/challenges/debugging/off-by-one', '/mine/*']) assert.ok(ok({ k: 'page', n }), n)
 })
 
@@ -113,4 +113,13 @@ test('sources: tags, this site, and direct get readable names', () => {
   assert.match(html, /From this site \(reload or new tab\)<\/span>/)
   assert.match(html, /Direct or unknown<\/span>/)
   assert.match(html, /Top source<\/div><div class="srcname">hn \(tagged link\)</)
+})
+
+test('python failures by reason and retries', () => {
+  const ev = (name, n) => ({ day: '2026-12-02', kind: 'event', name, ref: '', device: '', n })
+  const html = statsPage([ev('python-failed', 1), ev('python-failed/network', 3), ev('python-retried/ready', 2), ev('python-retried/failed', 1), ev('python-ready/under-5s', 10)], 7, '2026-12-02')
+  assert.match(html, /Python failed to load<\/span><span class="hvalue">4 <span class="of">of 14<\/span>/)
+  assert.match(html, /Download blocked or dropped<\/span>.*?<span class="bval">3</)
+  assert.match(html, /Unknown<\/span>.*?<span class="bval">1</)
+  assert.match(html, /Worked<\/span>.*?<span class="bval">2</)
 })

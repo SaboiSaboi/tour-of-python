@@ -9,9 +9,22 @@ let nextId = 1
 const pending = new Map<number, Pending>()
 const status = ref<'loading' | 'ready' | 'running' | 'failed'>('loading')
 const loadError = ref('')
+export type FailReason = 'network' | 'memory' | 'unsupported' | 'other'
+const failReason = ref<FailReason | ''>('')
 // Only the first start of a visit is counted; restarts after Stop reuse the cache.
 let firstStart = true
+let retrying = false
 let startedAt = 0
+
+/** A rough cause from the error, for the message and the counts. The text itself is never sent. */
+function classify(error: string): FailReason {
+  if (typeof WebAssembly === 'undefined') return 'unsupported'
+  if (/memory|allocat|RangeError|out of bounds/i.test(error)) return 'memory'
+  // A blocked or dropped download of Pyodide from jsDelivr. A module worker
+  // whose import fails reports no message at all, so that counts here too.
+  if (!navigator.onLine || /fetch|network|load failed|importing|import|failed to start|NetworkError|ERR_/i.test(error)) return 'network'
+  return 'other'
+}
 
 function loadBucket(ms: number): string {
   const s = ms / 1000
@@ -19,10 +32,16 @@ function loadBucket(ms: number): string {
 }
 
 function countStart(ok: boolean) {
+  if (!ok) failReason.value = classify(loadError.value)
+  if (retrying) {
+    retrying = false
+    track('python-retried', ok ? 'ready' : 'failed')
+    return
+  }
   if (!firstStart) return
   firstStart = false
   if (ok) track('python-ready', loadBucket(performance.now() - startedAt))
-  else track('python-failed')
+  else track('python-failed', failReason.value)
 }
 
 function start() {
@@ -37,8 +56,8 @@ function start() {
       countStart(true)
     } else if (msg.type === 'failed') {
       status.value = 'failed'
-      countStart(false)
       loadError.value = msg.error
+      countStart(false)
     } else if (msg.type === 'result') {
       const job = pending.get(msg.id)
       if (!job) return
@@ -51,9 +70,10 @@ function start() {
     }
   }
   worker.onerror = (event) => {
+    if (status.value === 'failed') return
     status.value = 'failed'
-    countStart(false)
     loadError.value = event.message || 'The Python worker failed to start.'
+    countStart(false)
   }
 }
 
@@ -85,7 +105,16 @@ function run(kind: 'test' | 'script', files: Files, entry: string): Promise<RunO
   })
 }
 
+/** After a failed load: start Python again (a dropped connection often works the second time). */
+function retry() {
+  if (status.value !== 'failed') return
+  retrying = true
+  failReason.value = ''
+  loadError.value = ''
+  stop()
+}
+
 export function usePython() {
   if (import.meta.client && !worker) start()
-  return { status, loadError, run, stop }
+  return { status, loadError, failReason, run, stop, retry }
 }
