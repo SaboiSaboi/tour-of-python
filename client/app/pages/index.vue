@@ -23,11 +23,13 @@ const previewLesson = '10-patterns/04-two-sum'
           and ends with the kinds of problems interviews ask.
         </p>
         <ul class="mt-5 grid w-fit grid-cols-2 gap-x-6 gap-y-2 text-sm text-ink xl:flex xl:flex-wrap xl:gap-x-4" aria-label="At a glance">
+          <!-- What you get, what it costs, what you need, who is behind it. -->
           <li class="flex items-center gap-1.5"><AppIcon name="book" :size="15" class="text-muted" /> {{ lessons.length }} lessons</li>
+          <li class="flex items-center gap-1.5"><AppIcon name="tag" :size="15" class="text-muted" /> Free</li>
           <li class="flex items-center gap-1.5"><AppIcon name="terminal" :size="15" class="text-muted" /> Runs in your browser</li>
-          <li class="flex items-center gap-1.5"><AppIcon name="check" :size="15" class="text-muted" /> Free</li>
           <li>
-            <a :href="repoUrl" target="_blank" rel="noopener" class="flex items-center gap-1.5 text-ink underline decoration-line underline-offset-4 hover:text-accent">
+            <!-- Looks like the other facts; the underline shows on hover and focus. -->
+            <a :href="repoUrl" target="_blank" rel="noopener" class="flex items-center gap-1.5 text-ink no-underline hover:text-accent hover:underline focus-visible:underline underline-offset-4">
               <AppIcon name="github" :size="15" class="text-muted" /> Open source on GitHub
             </a>
           </li>
