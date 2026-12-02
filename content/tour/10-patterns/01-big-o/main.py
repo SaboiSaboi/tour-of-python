@@ -28,12 +28,18 @@ def count_pairs_linear(nums: list[int]) -> int:
 def seconds(fn: Callable[[list[int]], int], nums: list[int]) -> float:
     """Time one call of fn(nums), in seconds.
 
+    A fast call can finish before the clock ticks, so call it again and
+    again for at least 0.05 seconds, then take the average.
+
     >>> seconds(len, [1, 2, 3]) < 1
     True
     """
+    calls = 0
     start = time.perf_counter()
-    fn(nums)
-    return time.perf_counter() - start
+    while time.perf_counter() - start < 0.05:
+        fn(nums)
+        calls += 1
+    return (time.perf_counter() - start) / calls
 
 
 for fn in (count_pairs_quadratic, count_pairs_linear):
