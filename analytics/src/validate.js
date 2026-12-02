@@ -12,7 +12,9 @@ const EVENTS = new Set([
   'lesson-solved', 'challenge-solved', 'hint-shown', 'solution-shown', 'interview-mode',
   'interview-prompt-copied', 'interview-generated', 'interview-started',
   'share-copied', 'share-opened', 'share-broken', 'zip-downloaded', 'challenge-built',
-  'visitor', 'visit-pages', 'visit-time', 'check-failed', 'page-error',
+  'visitor', 'visit-end', 'check-failed', 'page-error',
+  // Sent separately before visit-end; still accepted from tabs opened earlier.
+  'visit-pages', 'visit-time',
 ])
 const DETAIL = /^[a-z0-9][a-z0-9-]{0,59}(?:\/[a-z0-9][a-z0-9-]{0,59}){0,3}$/
 
