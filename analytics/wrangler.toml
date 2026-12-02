@@ -13,6 +13,17 @@ database_name = "analytics"
 # From `npx wrangler d1 create analytics`. Forks: replace with your own.
 database_id = "b5f109dc-ba66-47a0-bcf0-f04dd0ce995b"
 
+# Per-IP limits (the IP is never stored). Period is 10 or 60 seconds.
+[[ratelimits]]
+name = "COUNT_LIMIT"
+namespace_id = "1001"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "STATS_LIMIT"
+namespace_id = "1002"
+simple = { limit = 10, period = 60 }
+
 # Delete counts older than about 13 months, once a day.
 [triggers]
 crons = ["17 3 * * *"]
