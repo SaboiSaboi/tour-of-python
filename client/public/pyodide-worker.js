@@ -35,16 +35,32 @@ function writeFiles(py, files) {
   for (const [name, text] of Object.entries(files)) py.FS.writeFile(`${WORK}/${name}`, text)
 }
 
-self.onmessage = async (event) => {
+// callPromising lets Python code block on the browser's event loop, so
+// asyncio.run() works. It exists in every browser but throws where WebAssembly
+// stack switching is missing (Safari, most phones). It throws before running
+// any Python, so a plain call afterwards is safe. There everything except
+// asyncio.run() still works. Remember the answer so it's only tried once.
+let stackSwitching = true
+
+async function call(fn, entry) {
+  if (stackSwitching && typeof fn.callPromising === 'function') {
+    try {
+      return await fn.callPromising(WORK, entry)
+    } catch (err) {
+      if (!/stack switching/i.test(String(err))) throw err
+      stackSwitching = false
+    }
+  }
+  return fn(WORK, entry)
+}
+
+self.onmessage =async (event) => {
   const { id, kind, files, entry } = event.data
   try {
     const py = await ready
     writeFiles(py, files)
     const fn = kind === 'test' ? runner.run_tests : runner.run_script
-    // callPromising lets Python code block on the browser's event loop, so
-    // asyncio.run() works. Browsers without stack switching fall back to a
-    // plain call, where everything except asyncio.run() still works.
-    const json = typeof fn.callPromising === 'function' ? await fn.callPromising(WORK, entry) : fn(WORK, entry)
+    const json = await call(fn, entry)
     postMessage({ type: 'result', id, result: JSON.parse(json) })
   } catch (err) {
     postMessage({ type: 'result', id, error: String(err) })
