@@ -25,7 +25,9 @@ stores accounts, or holds keys.
   for a practice interview can contain anything. All Markdown is sanitized with
   [DOMPurify](https://github.com/cure53/DOMPurify) before it is shown. A way
   to run script in the page from a challenge, link, or AI answer is a bug we
-  want to hear about.
+  want to hear about. Every built page also carries a Content-Security-Policy
+  that allows only our own scripts, Pyodide's path on jsDelivr, and the
+  inline scripts Nuxt writes (by hash).
 - **The optional AI key stays in your browser.** If you give the practice
   interview page your own Anthropic API key, it is kept only in this browser's storage
   and sent only to the provider (`api.anthropic.com`). A way for a page, a

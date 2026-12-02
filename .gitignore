@@ -14,3 +14,5 @@ client/dist
 
 # Local Claude Code tooling (skills, agents, settings)
 .claude/
+.dev.vars
+.wrangler/

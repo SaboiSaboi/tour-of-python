@@ -4,7 +4,24 @@
 
 const KINDS = new Set(['visit', 'page', 'event'])
 const DEVICES = new Set(['', 'mobile', 'tablet', 'desktop'])
-const NAME = /^[A-Za-z0-9_\-/*.:]{1,120}$/
+// Page paths look like the site's routes: lowercase words split by slashes.
+const PATH = /^\/(?:[a-z0-9][a-z0-9-]{0,59}(?:\/[a-z0-9][a-z0-9-]{0,59}){0,2}(?:\/\*)?)?$/
+// Events are a fixed list. The detail is a repo id, a bucket or a number.
+const EVENTS = new Set([
+  'python-ready', 'python-failed', 'run-timeout',
+  'lesson-solved', 'challenge-solved', 'hint-shown', 'solution-shown', 'interview-mode',
+  'interview-prompt-copied', 'interview-generated', 'interview-started',
+  'share-copied', 'share-opened', 'share-broken', 'zip-downloaded', 'challenge-built',
+])
+const DETAIL = /^[a-z0-9][a-z0-9-]{0,59}(?:\/[a-z0-9][a-z0-9-]{0,59}){0,3}$/
+
+function validName(kind, name) {
+  if (typeof name !== 'string' || name.length > 160) return false
+  if (kind !== 'event') return PATH.test(name)
+  const i = name.indexOf('/')
+  const event = i < 0 ? name : name.slice(0, i)
+  return EVENTS.has(event) && (i < 0 || DETAIL.test(name.slice(i + 1)))
+}
 const ORIGIN = /^https?:\/\/[a-z0-9.-]{1,100}(:\d{1,5})?$/
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|curl|wget|python-requests|httpclient/i
 
@@ -24,8 +41,7 @@ export function parseCount(body) {
   }
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null
   const { k, n, r = '', d = '' } = data
-  if (!KINDS.has(k) || typeof n !== 'string' || !NAME.test(n)) return null
-  if (k !== 'event' && !n.startsWith('/')) return null
+  if (!KINDS.has(k) || !validName(k, n)) return null
   if (typeof r !== 'string' || typeof d !== 'string' || !DEVICES.has(d)) return null
   const ref = r.toLowerCase()
   if (ref && !ORIGIN.test(ref)) return null

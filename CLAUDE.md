@@ -16,6 +16,11 @@ algorithms, system design) for job seekers. See README.md for the full layout.
   fonts) are CSS variables, so light and dark mode switch in one place.
 - All Markdown is sanitized with DOMPurify before it is rendered. Share links
   and AI output are untrusted, so never use raw `v-html` on unsanitized text.
+  The sanitizer also strips images, forms, `style`, `class` and `id`, so
+  content can't rely on them.
+- Built pages carry a Content-Security-Policy `<meta>` (`client/scripts/csp.mjs`,
+  run by `npm run generate`). A new external origin (a CDN, an API) must be
+  added there, or the browser blocks it. Re-run the smoke test after.
 - Practice interviews need no key: the default path is copying a prompt into
   any AI chat and pasting the reply back. The optional Anthropic key path calls
   the provider directly from the browser with the user's own key. There is no
