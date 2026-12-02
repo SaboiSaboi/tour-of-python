@@ -80,10 +80,16 @@ def grows_like(target: str, fn: Callable[[Any], Any], make_input: Callable[[int]
     if target not in _LIMITS_FOR_8X:
         raise ValueError(f"target must be one of {list(_LIMITS_FOR_8X)}")
     small, big = make_input(n), make_input(8 * n)
-    t_small = max(_best_time(fn, small, repeats=5), 1e-6)
-    t_big = _best_time(fn, big, repeats=2)
-    ratio = t_big / t_small
     limit = _LIMITS_FOR_8X[target]
+    # A busy machine (a CI runner, a browser tab in the background) can make
+    # one sample slow, so measure up to 3 times before failing. Code that
+    # really grows too fast is far over the limit on every try.
+    for _ in range(3):
+        t_small = max(_best_time(fn, small, repeats=5), 1e-6)
+        t_big = _best_time(fn, big, repeats=2)
+        ratio = t_big / t_small
+        if ratio <= limit:
+            return
     assert ratio <= limit, (
         f"\n    input 8x bigger made it {ratio:.0f}x slower ({t_small * 1000:.1f} ms -> {t_big * 1000:.1f} ms)."
         f"\n    {target} code should slow down by at most about {limit}x. Look for a loop inside a loop,"
