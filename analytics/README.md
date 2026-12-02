@@ -5,12 +5,22 @@ Our own usage counts for tourofpython.dev: a Cloudflare Worker with a D1
 events. The Worker keeps **daily totals only**: no row per visit, no IP
 address, no user agent, no ID. See `schema.sql`.
 
+For **Online now**, each visible tab sends a bare `{"k":"ping"}` about once a
+minute. The Worker keeps one total per minute in the `live` table, and a cron
+deletes rows older than 10 minutes every 5 minutes. `/stats` shows the last
+full minute's total: roughly the number of open tabs, not people. Pings count
+toward the Workers free tier (100,000 requests a day): each open tab adds about
+60 an hour.
+
 - `POST /e` takes one count from the site (`navigator.sendBeacon`). Counts
   from other origins are refused, bots are skipped, and anything that doesn't
   match the format in `src/validate.js` is dropped.
 - `GET /stats` shows the numbers. Any user name, and the `STATS_PASSWORD`
   secret as the password. Add `?days=7` (up to 400) for another range.
 - A daily cron deletes counts older than about 13 months.
+
+After pulling a change to `schema.sql`, run `npm run schema` again before
+`npm run deploy`. It only creates tables that don't exist yet.
 
 What the site sends, and when, is in
 `client/app/composables/useAnalytics.ts`. It sends nothing in local dev, in

@@ -18,7 +18,7 @@ const faqs = [
   },
   {
     q: 'Do you track me?',
-    a: "We count visits and a few actions, like a lesson solved, a check that didn't pass, or Python failing to load, with our own small counter. When you leave, it counts roughly how many pages you saw and how long you stayed, in ranges like 2 to 3 pages or 1 to 5 minutes. It uses no cookies, stores nothing in your browser, and keeps only daily totals. The counts don't include your code, answers or anything you type, and they aren't tied to you. If your browser sends Do Not Track or Global Privacy Control, nothing is counted.",
+    a: "We count visits and a few actions, like a lesson solved, a check that didn't pass, or Python failing to load, with our own small counter. When you leave, it counts roughly how many pages you saw and how long you stayed, in ranges like 2 to 3 pages or 1 to 5 minutes. An open tab also says it's still there about once a minute, for a count of who's online now that's deleted within minutes. The counter uses no cookies and stores nothing in your browser. The counts don't include your code, answers or anything you type, and they aren't tied to you. If your browser sends Do Not Track or Global Privacy Control, nothing is counted. The privacy page has the details.",
   },
   {
     q: 'Do I need an AI or an API key?',
@@ -47,9 +47,9 @@ useHead({ title: 'About · Tour of Python' })
       </p>
     </div>
 
-    <section class="mt-12 grid gap-10 md:grid-cols-[14rem_1fr]">
-      <h2 class="text-lg font-semibold">Why it exists</h2>
-      <div class="prose [&>:first-child]:mt-0">
+    <section class="info-sections mt-12">
+      <h2>Why it exists</h2>
+      <div class="prose">
         <p>
           Many interview practice sites put their best material behind a monthly fee. That fee lands on people when they can least
           afford it: between jobs. Here there's no paid plan, no trial and no ads, and nothing is locked behind an upgrade.
@@ -60,7 +60,7 @@ useHead({ title: 'About · Tour of Python' })
         </p>
       </div>
 
-      <h2 class="text-lg font-semibold">What's here</h2>
+      <h2>What's here</h2>
       <ul class="grid gap-4">
         <li>
           <NuxtLink to="/tour" class="font-semibold">The tour</NuxtLink>
@@ -84,8 +84,8 @@ useHead({ title: 'About · Tour of Python' })
         </li>
       </ul>
 
-      <h2 class="text-lg font-semibold">How it works</h2>
-      <div class="prose [&>:first-child]:mt-0">
+      <h2>How it works</h2>
+      <div class="prose">
         <p>
           The site is just files, with no server doing the work, so it costs very little to run. When you press Run, your code goes to a
           copy of Python running in a background worker in your browser. If it loops forever, the worker is stopped and replaced, so
@@ -99,22 +99,22 @@ useHead({ title: 'About · Tour of Python' })
           <a href="https://tailwindcss.com" target="_blank" rel="noopener">Tailwind CSS</a>.
         </p>
         <p>
-          Those projects keep their own licenses. See the <a :href="notices" target="_blank" rel="noopener">third-party notices</a>
+          Those projects keep their own licenses. See the <a :href="notices" target="_blank" rel="noopener">third-party notices</a>,
           the <a :href="fontLicense" target="_blank" rel="noopener">JetBrains Mono font license</a> and the
           <a :href="iconLicense" target="_blank" rel="noopener">Lucide and Feather icon license</a>.
         </p>
       </div>
 
-      <h2 class="text-lg font-semibold">Questions</h2>
+      <h2>Questions</h2>
       <dl class="grid gap-5">
         <div v-for="f in faqs" :key="f.q">
           <dt class="font-semibold">{{ f.q }}</dt>
-          <dd class="mt-1 max-w-[68ch] text-muted">{{ f.a }}</dd>
+          <dd class="mt-1 text-muted">{{ f.a }}</dd>
         </div>
       </dl>
 
-      <h2 class="text-lg font-semibold">Make it better</h2>
-      <div class="prose [&>:first-child]:mt-0">
+      <h2>Make it better</h2>
+      <div class="prose">
         <p>
           Tour of Python is written by the people who use it. Fix a typo, add a lesson, write up a problem from your last interview, or
           report something confusing. Every exercise is checked automatically: the starter code must fail and the solution must pass.

@@ -1,12 +1,15 @@
 // Receives usage counts from tourofpython.dev and shows them on /stats.
 // POST /e      one count (see validate.js), from navigator.sendBeacon
 // GET  /stats  the numbers, behind a password (STATS_PASSWORD secret)
+// Pings from open tabs feed "Online now": one total per minute, kept 10 minutes.
 
 import { MAX_BODY, allowedOrigin, isBot, parseCount } from './validate.js'
 import { statsPage } from './stats.js'
 
 const UPSERT = `INSERT INTO counts (day, kind, name, ref, device, n) VALUES (?, ?, ?, ?, ?, 1)
   ON CONFLICT (day, kind, name, ref, device) DO UPDATE SET n = n + 1`
+const PING = 'INSERT INTO live (minute, n) VALUES (?, 1) ON CONFLICT (minute) DO UPDATE SET n = n + 1'
+const minuteNow = () => Math.floor(Date.now() / 60_000)
 
 // Per-IP limits, using Cloudflare's rate limiting binding. The IP is only the
 // limiter's key; it is never stored.
@@ -33,6 +36,10 @@ async function collect(request, env) {
   if (body.length > MAX_BODY) return done
   const row = parseCount(body)
   if (!row) return done
+  if (row.kind === 'ping') {
+    await env.DB.prepare(PING).bind(minuteNow()).run()
+    return done
+  }
   const day = new Date().toISOString().slice(0, 10)
   await env.DB.prepare(UPSERT).bind(day, row.kind, row.name, row.ref, row.device).run()
   return done
@@ -65,8 +72,14 @@ async function stats(request, env) {
   }
   const days = Math.min(400, Math.max(1, Number(new URL(request.url).searchParams.get('days')) || 30))
   const since = new Date(Date.now() - (days - 1) * 86_400_000).toISOString().slice(0, 10)
-  const { results } = await env.DB.prepare('SELECT day, kind, name, ref, device, n FROM counts WHERE day >= ?').bind(since).all()
-  return new Response(statsPage(results, days), {
+  // Each visible tab pings once a minute, so the last full minute's total is
+  // about the number of tabs open now. The current minute is still filling.
+  const [{ results }, live] = await env.DB.batch([
+    env.DB.prepare('SELECT day, kind, name, ref, device, n FROM counts WHERE day >= ?').bind(since),
+    env.DB.prepare('SELECT n FROM live WHERE minute = ?').bind(minuteNow() - 1),
+  ])
+  const online = live.results[0]?.n ?? 0
+  return new Response(statsPage(results, days, undefined, online), {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
@@ -84,8 +97,13 @@ export default {
     return new Response('Not found', { status: 404 })
   },
 
-  // Keep about 13 months of counts.
-  async scheduled(_event, env) {
+  // Every 5 minutes: drop per-minute totals older than 10 minutes.
+  // Once a day: keep about 13 months of counts.
+  async scheduled(event, env) {
+    if (event.cron === '*/5 * * * *') {
+      await env.DB.prepare('DELETE FROM live WHERE minute < ?').bind(minuteNow() - 10).run()
+      return
+    }
     await env.DB.prepare("DELETE FROM counts WHERE day < date('now', '-400 days')").run()
   },
 }
