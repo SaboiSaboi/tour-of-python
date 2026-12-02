@@ -114,8 +114,8 @@ export function startAnalytics() {
     'pagehide',
     () => {
       if (!pagesSeen) return
-      track('visit-pages', pagesBucket(pagesSeen))
-      track('visit-time', timeBucket(performance.now() - visitStart))
+      // One beacon, so a closing tab records both values or neither.
+      track('visit-end', `${pagesBucket(pagesSeen)}/${timeBucket(performance.now() - visitStart)}`)
     },
     { once: true },
   )
