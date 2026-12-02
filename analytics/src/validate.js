@@ -48,6 +48,8 @@ export function parseCount(body) {
     return null
   }
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null
+  // A visible tab's "still here" ping: exactly {"k":"ping"}, nothing else.
+  if (data.k === 'ping') return Object.keys(data).length === 1 ? { kind: 'ping' } : null
   const { k, n, r = '', d = '' } = data
   if (!KINDS.has(k) || !validName(k, n)) return null
   if (typeof r !== 'string' || typeof d !== 'string' || !DEVICES.has(d)) return null

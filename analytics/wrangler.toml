@@ -24,6 +24,7 @@ name = "STATS_LIMIT"
 namespace_id = "1002"
 simple = { limit = 10, period = 60 }
 
-# Delete counts older than about 13 months, once a day.
+# Delete counts older than about 13 months, once a day. Delete the per-minute
+# "online now" totals older than 10 minutes, every 5 minutes.
 [triggers]
-crons = ["17 3 * * *"]
+crons = ["17 3 * * *", "*/5 * * * *"]

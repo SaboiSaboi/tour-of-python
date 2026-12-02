@@ -29,9 +29,11 @@ algorithms, system design) for job seekers. See README.md for the full layout.
   `callPromising` (stack switching). Threads and `input()` don't work in the
   browser, so content must not depend on them.
 - Usage counts go to our own Cloudflare Worker + D1 (`analytics/`), not a
-  third-party service. It stores daily totals only. Never send code, answers,
-  AI replies, keys, share-link contents or learners' own challenge titles,
-  and never add cookies or a per-person ID.
+  third-party service. It stores daily totals, plus per-minute open-tab
+  counts for "Online now" that a cron deletes after 10 minutes. Never send
+  code, answers, AI replies, keys, share-link contents or learners' own
+  challenge titles, and never add cookies or a per-person ID. Keep
+  `client/app/pages/privacy.vue` in step with what is counted.
 - Open source: code is MIT (`LICENSE`), including `.py` files under
   `content/`. Writing under `content/` (`.md`, `.json`) is CC BY 4.0
   (`content/LICENSE.md`).

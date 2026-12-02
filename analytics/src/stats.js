@@ -144,7 +144,7 @@ function grid(head, rows) {
 }
 const row = (cells) => `<tr>${cells.map((c, i) => (i ? `<td class="n">${fmt(c)}</td>` : `<td>${esc(c)}</td>`)).join('')}</tr>`
 
-export function statsPage(rows, days, today = new Date().toISOString().slice(0, 10)) {
+export function statsPage(rows, days, today = new Date().toISOString().slice(0, 10), online = null) {
   const visits = rows.filter((r) => r.kind === 'visit')
   const pages = rows.filter((r) => r.kind !== 'event') // a visit is also a page view
   const events = rows.filter((r) => r.kind === 'event').map((r) => ({ ...r, event: split(r.name)[0], detail: split(r.name)[1] }))
@@ -304,6 +304,7 @@ ${topSource ? `<div class="topsrc"><div class="label">Top source</div><div class
 ${dailyTable.length ? `<details><summary>Show as table</summary>${grid(['Day', 'Visits'], dailyTable)}</details>` : ''}</section>
 </div>
 <div class="tiles">
+${online === null ? '' : tile('Online now', fmt(online), 'open tabs, last minute')}
 ${tile('Left after one page', pct(visitPages.get('1') || 0, endedVisits), endedVisits ? `of ${fmt(endedVisits)} ended visits` : '')}
 ${tile('Returning visitors', pct(visitors.get('returning') || 0, knownVisitors), knownVisitors ? `of ${fmt(knownVisitors)} visits` : '')}
 ${tile('Lessons solved', fmt(total(ev('lesson-solved'))))}

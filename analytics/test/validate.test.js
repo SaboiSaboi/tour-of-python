@@ -123,3 +123,13 @@ test('python failures by reason and retries', () => {
   assert.match(html, /Unknown<\/span>.*?<span class="bval">1</)
   assert.match(html, /Worked<\/span>.*?<span class="bval">2</)
 })
+
+test('a ping is exactly {"k":"ping"}', () => {
+  assert.deepEqual(ok({ k: 'ping' }), { kind: 'ping' })
+  for (const body of [{ k: 'ping', n: '/' }, { k: 'ping', r: 'self' }, { k: 'ping', d: 'mobile' }, { k: 'ping', id: 'abc' }]) assert.equal(ok(body), null, JSON.stringify(body))
+})
+
+test('stats page shows online now only when given', () => {
+  assert.match(statsPage([], 7, '2026-12-02', 3), /Online now<\/div><div class="value">3</)
+  assert.ok(!statsPage([], 7, '2026-12-02').includes('Online now'))
+})

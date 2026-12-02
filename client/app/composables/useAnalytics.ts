@@ -1,13 +1,15 @@
 // Counts page views and a few events with our own collector (see analytics/
 // in the repo). No cookies, no storage, nothing tied to one person. Only
 // counts are sent: never code, answers, AI replies, keys, or anything from a
-// share link. The collector keeps daily totals, not visits.
+// share link. The collector keeps daily totals, not visits. A visible tab also
+// sends a bare ping about once a minute for "Online now"; the collector keeps
+// one total per minute and deletes it within about 15 minutes.
 //
 // Off unless the build sets NUXT_PUBLIC_ANALYTICS_URL (the collector's
 // /e endpoint). Local dev, forks and automated browsers send nothing, and
 // neither do browsers that ask not to be tracked.
 
-type Count = { k: 'visit' | 'page' | 'event'; n: string; r?: string; d?: string }
+type Count = { k: 'visit' | 'page' | 'event'; n: string; r?: string; d?: string } | { k: 'ping' }
 
 let enabledCache: boolean | null = null
 let firstView = true
@@ -125,6 +127,13 @@ export function startAnalytics() {
   } catch {
     /* storage blocked: count as new */
   }
+  // "Online now": a bare ping once a minute while the tab is visible. A hidden
+  // tab skips it, so background tabs aren't counted as online.
+  const ping = () => {
+    if (document.visibilityState === 'visible') send({ k: 'ping' })
+  }
+  ping()
+  setInterval(ping, 60_000)
   // pagehide fires when the tab closes or navigates away. It can miss a phone
   // that kills a background tab, so these slightly undercount long visits.
   addEventListener(

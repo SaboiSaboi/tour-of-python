@@ -9,3 +9,11 @@ CREATE TABLE IF NOT EXISTS counts (
   n INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, kind, name, ref, device)
 );
+
+-- Open tabs right now, for "Online now" on /stats. Each visible tab sends a
+-- ping about once a minute; this keeps one total per minute and nothing else.
+-- A cron deletes rows older than 10 minutes, every 5 minutes.
+CREATE TABLE IF NOT EXISTS live (
+  minute INTEGER PRIMARY KEY, -- minutes since 1970-01-01, UTC
+  n INTEGER NOT NULL DEFAULT 0
+);
