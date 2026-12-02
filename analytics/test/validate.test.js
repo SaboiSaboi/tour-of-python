@@ -7,6 +7,8 @@ const ok = (body) => parseCount(JSON.stringify(body))
 
 test('accepts the three kinds the site sends', () => {
   assert.deepEqual(ok({ k: 'visit', n: '/', r: 'https://News.Example.com', d: 'mobile' }), { kind: 'visit', name: '/', ref: 'https://news.example.com', device: 'mobile' })
+  assert.deepEqual(ok({ k: 'visit', n: '/', r: 'tag:hn', d: 'desktop' }), { kind: 'visit', name: '/', ref: 'tag:hn', device: 'desktop' })
+  assert.deepEqual(ok({ k: 'visit', n: '/tour', r: 'self', d: 'mobile' }), { kind: 'visit', name: '/tour', ref: 'self', device: 'mobile' })
   assert.deepEqual(ok({ k: 'page', n: '/mine/*' }), { kind: 'page', name: '/mine/*', ref: '', device: '' })
   assert.deepEqual(ok({ k: 'event', n: 'lesson-solved/01-welcome/01-hello' }), { kind: 'event', name: 'lesson-solved/01-welcome/01-hello', ref: '', device: '' })
   for (const n of ['python-ready/under-5s', 'hint-shown/debugging/off-by-one/2', 'interview-started/3', 'share-copied', 'visitor/returning', 'visit-pages/11-plus', 'visit-time/1-5m', 'visit-end/2-3/1-5m', 'visit-end/11-plus/over-30m', 'check-failed/02-basics/06-palindromes', 'page-error/tour']) assert.ok(ok({ k: 'event', n }), n)
@@ -27,6 +29,9 @@ test('drops anything else', () => {
     JSON.stringify({ k: 'page', n: '/', d: 'mobile' }),
     JSON.stringify({ k: 'visit', n: '/', r: 'https://a.com/path?q=secret' }),
     JSON.stringify({ k: 'visit', n: '/', d: 'fridge' }),
+    JSON.stringify({ k: 'visit', n: '/', r: 'tag:made-up' }),
+    JSON.stringify({ k: 'visit', n: '/', r: 'tag:<b>' }),
+    JSON.stringify({ k: 'page', n: '/', r: 'self' }),
     JSON.stringify({ k: 'event', n: 42 }),
     JSON.stringify({ k: 'event', n: 'made-up-event' }),
     JSON.stringify({ k: 'event', n: 'lesson-solved/<b>' }),
@@ -99,4 +104,13 @@ test('daily chart covers every day in the range, with empty days at zero', () =>
   assert.equal((html.match(/<g class="col">/g) || []).length, 7)
   assert.match(html, /<title>2026-12-01: 4 visits<\/title>/)
   assert.match(html, /<title>2026-11-26: 0 visits<\/title>/)
+})
+
+test('sources: tags, this site, and direct get readable names', () => {
+  const v = (ref, n) => ({ day: '2026-12-02', kind: 'visit', name: '/', ref, device: 'desktop', n })
+  const html = statsPage([v('tag:hn', 5), v('self', 3), v('', 2), v('https://www.google.com', 1)], 7, '2026-12-02')
+  assert.match(html, /hn \(tagged link\)<\/span>/)
+  assert.match(html, /From this site \(reload or new tab\)<\/span>/)
+  assert.match(html, /Direct or unknown<\/span>/)
+  assert.match(html, /Top source<\/div><div class="srcname">hn \(tagged link\)</)
 })

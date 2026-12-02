@@ -17,6 +17,19 @@ What the site sends, and when, is in
 forks without `NUXT_PUBLIC_ANALYTICS_URL`, in automated browsers, or when the
 browser sends Do Not Track or Global Privacy Control.
 
+## Tag the links you share
+
+Apps (Slack, Discord, email, most Hacker News readers) open links without a
+referrer, so those visits show up as "Direct or unknown". Add `?ref=<tag>` to
+a link you post, like `https://tourofpython.dev/?ref=hn`, and the visit counts
+under that tag. The site removes the tag from the address bar after reading
+it, so a copied link doesn't carry it on.
+
+Only tags in `TAGS` in `src/validate.js` are kept: hn, reddit, lobsters, x,
+bluesky, mastodon, linkedin, devto, producthunt, github, youtube, discord,
+slack, email, newsletter. To add one, add it there and deploy the Worker
+before posting the link.
+
 ## Set it up
 
 You need a Cloudflare account. The domain doesn't have to move to Cloudflare.

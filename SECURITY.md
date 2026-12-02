@@ -37,7 +37,8 @@ stores accounts, or holds keys.
 - **Usage counts.** The live site counts page views and a few events (a
   lesson solved, Python failing to load, a share link opened) with our own
   Cloudflare Worker (`analytics/`). A count carries the page path or a fixed
-  event name, and for the first page of a visit, the referring site's name and
+  event name, and for the first page of a visit, the referring site's name (or a link tag from a
+  fixed list, like `?ref=hn`, or "this site" for a reload or new tab) and
   a device size (mobile, tablet or desktop). When a tab closes, it sends the
   number of pages seen and the time spent, as ranges ("2-3", "1-5m"). Visits
   are marked new or returning by whether the browser already had progress,

@@ -59,6 +59,30 @@ function device(): string {
   return Math.min(screen.width, screen.height) < 600 ? 'mobile' : 'tablet'
 }
 
+/**
+ * Where a visit came from: a tag on the link we shared (?ref=hn), else the
+ * referring site, else "self" for a reload or new tab opened from this site.
+ * Apps like Slack or HN readers send no referrer, so tags are the reliable way
+ * to see what a post brought in. The Worker only keeps tags from a fixed list.
+ */
+function visitSource(): string {
+  try {
+    const url = new URL(location.href)
+    const tag = url.searchParams.get('ref')?.toLowerCase() ?? ''
+    if (url.searchParams.has('ref')) {
+      // Drop the tag from the address bar, so a copied link doesn't carry it on.
+      url.searchParams.delete('ref')
+      history.replaceState(history.state, '', url.pathname + url.search + url.hash)
+    }
+    if (/^[a-z0-9-]{1,20}$/.test(tag)) return `tag:${tag}`
+    const ref = document.referrer ? new URL(document.referrer) : null
+    if (!ref) return ''
+    return ref.hostname === location.hostname ? 'self' : ref.origin
+  } catch {
+    return ''
+  }
+}
+
 /** The first page of a tab is a visit, with the referring site and device size. */
 export function trackPage(path: string) {
   const n = analyticsPath(path)
@@ -69,14 +93,7 @@ export function trackPage(path: string) {
   // New or returning, from what this browser already saved (progress, drafts,
   // a theme). Nothing new is stored to work this out.
   track('visitor', returning ? 'returning' : 'new')
-  let r = ''
-  try {
-    const ref = document.referrer ? new URL(document.referrer) : null
-    if (ref && ref.hostname !== location.hostname) r = ref.origin
-  } catch {
-    /* unreadable referrer */
-  }
-  send({ k: 'visit', n, r, d: device() })
+  send({ k: 'visit', n, r: visitSource(), d: device() })
 }
 
 /**
