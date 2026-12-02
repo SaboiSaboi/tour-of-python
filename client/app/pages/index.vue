@@ -15,15 +15,22 @@ const previewLesson = '10-patterns/04-two-sum'
   <div class="page">
     <section class="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-14">
       <div class="min-w-0">
-        <h1 class="text-3xl font-bold tracking-tight text-balance sm:text-5xl">Practise Python for real interviews.</h1>
-        <p class="mt-4 max-w-[52ch] text-lg text-pretty text-muted">
-          Short lessons with code you run right here, then the problems interviews use: planted bugs, slow code, algorithms and system
-          design.
+        <h1 class="text-4xl font-bold tracking-tight sm:text-6xl">Tour of Python</h1>
+        <p class="mt-2 text-xl font-semibold tracking-tight text-balance sm:text-2xl">Practise Python for real interviews.</p>
+        <p class="mt-4 max-w-[54ch] text-lg text-pretty text-muted">
+          Each page teaches one idea, with code you can run and change. It works like
+          <a href="https://go.dev/tour/" target="_blank" rel="noopener" class="text-muted underline decoration-line underline-offset-4 hover:text-ink">A Tour of Go</a>,
+          and ends with the kinds of problems interviews ask.
         </p>
-        <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink" aria-label="At a glance">
+        <ul class="mt-5 grid w-fit grid-cols-2 gap-x-6 gap-y-2 text-sm text-ink xl:flex xl:flex-wrap xl:gap-x-4" aria-label="At a glance">
           <li class="flex items-center gap-1.5"><AppIcon name="book" :size="15" class="text-muted" /> {{ lessons.length }} lessons</li>
           <li class="flex items-center gap-1.5"><AppIcon name="terminal" :size="15" class="text-muted" /> Runs in your browser</li>
-          <li class="flex items-center gap-1.5"><AppIcon name="github" :size="15" class="text-muted" /> Free and open source</li>
+          <li class="flex items-center gap-1.5"><AppIcon name="check" :size="15" class="text-muted" /> Free</li>
+          <li>
+            <a :href="repoUrl" target="_blank" rel="noopener" class="flex items-center gap-1.5 text-ink underline decoration-line underline-offset-4 hover:text-accent">
+              <AppIcon name="github" :size="15" class="text-muted" /> Open source on GitHub
+            </a>
+          </li>
         </ul>
         <div class="mt-7 flex flex-wrap gap-2">
           <NuxtLink v-if="firstUndone" :to="`/tour/${firstUndone.id}`" class="btn btn-primary px-4 py-2 text-base">
@@ -60,7 +67,7 @@ const previewLesson = '10-patterns/04-two-sum'
           <p class="mt-1 flex items-center gap-1.5 text-good"><AppIcon name="check" :size="13" /> 5 of 5 tests passed</p>
         </div>
         <div class="flex items-center justify-between border-t border-line bg-sunken px-4 py-2 text-[13px] text-muted">
-          <span>Every lesson runs like this, in your browser.</span>
+          <span>A real lesson from the tour.</span>
           <span class="flex items-center gap-1 text-accent group-hover:underline">Try it <AppIcon name="arrow-right" :size="13" /></span>
         </div>
       </NuxtLink>
@@ -72,7 +79,7 @@ const previewLesson = '10-patterns/04-two-sum'
         <li>
           <NuxtLink to="/tour" class="group grid gap-x-6 gap-y-1 py-4 text-ink no-underline sm:grid-cols-[12rem_1fr_auto]">
             <span class="font-semibold group-hover:text-accent">The tour</span>
-            <span class="text-muted">{{ lessons.length }} lessons with code you can run and change, from print to time complexity.</span>
+            <span class="text-muted">From your first print() to how fast your code runs.</span>
             <span v-if="lessonsDone" class="tabular font-mono text-xs text-muted">{{ lessonsDone }}/{{ lessons.length }}</span>
           </NuxtLink>
         </li>
@@ -90,31 +97,19 @@ const previewLesson = '10-patterns/04-two-sum'
       </ul>
     </section>
 
-    <section class="mt-12 grid gap-8 sm:grid-cols-3">
-      <div>
-        <h2 class="font-semibold">Practise for your job</h2>
-        <p class="mt-1 text-sm text-muted">
-          Paste a job description. Any AI chat writes the coding rounds that job would set, checked here, then taken against the clock.
-          No account or key needed.
-        </p>
-        <NuxtLink to="/interview" class="mt-2 inline-flex items-center gap-1 text-sm">Start a practice interview <AppIcon name="arrow-right" :size="14" /></NuxtLink>
-      </div>
+    <section class="mt-12 grid gap-8 sm:grid-cols-2">
       <div>
         <h2 class="font-semibold">Write a challenge</h2>
         <p class="mt-1 text-sm text-muted">
-          Build one in the browser. It checks that the starter fails and your solution passes. Share it as a link, or send it to the
-          repo.
+          Write your own. It checks that the broken code fails and your fix passes. Share it as a link, or add it to the repo.
         </p>
         <NuxtLink to="/create" class="mt-2 inline-flex items-center gap-1 text-sm">Open the builder <AppIcon name="arrow-right" :size="14" /></NuxtLink>
       </div>
       <div>
-        <h2 class="font-semibold">Free for everyone</h2>
-        <p class="mt-1 text-sm text-muted">
-          No account, no paywall, no ads. The code is MIT and the lessons are CC BY. Fix a typo, add a challenge, or fork it for your
-          team.
-        </p>
-        <a :href="repoUrl" target="_blank" rel="noopener" class="mt-2 inline-flex items-center gap-1 text-sm">
-          Contribute on GitHub <AppIcon name="external" :size="14" />
+        <h2 class="font-semibold">Help build it</h2>
+        <p class="mt-1 text-sm text-muted">Fix a typo, add a lesson or a challenge, or fork it for your team. Code is MIT, lessons are CC BY.</p>
+        <a :href="`${repoUrl}/blob/main/CONTRIBUTING.md`" target="_blank" rel="noopener" class="mt-2 inline-flex items-center gap-1 text-sm">
+          How to contribute <AppIcon name="external" :size="14" />
         </a>
       </div>
     </section>
