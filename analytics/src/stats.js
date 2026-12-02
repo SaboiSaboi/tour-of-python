@@ -45,8 +45,11 @@ export function statsPage(rows, days) {
   const ev = (name) => events.filter((e) => e.event === name)
   const total = (list) => list.reduce((n, r) => n + r.n, 0)
 
-  const visitPages = sum(ev('visit-pages'), (r) => r.detail)
-  const endedVisits = total(ev('visit-pages'))
+  // visit-end/<pages>/<time>, plus the older separate events.
+  const ends = ev('visit-end').map((e) => ({ ...e, pages: e.detail.split('/')[0], time: e.detail.split('/')[1] || '' }))
+  const visitPages = sum([...ends, ...ev('visit-pages').map((e) => ({ ...e, pages: e.detail }))], (r) => r.pages)
+  const visitTime = sum([...ends, ...ev('visit-time').map((e) => ({ ...e, time: e.detail }))], (r) => r.time)
+  const endedVisits = total([...visitPages].map(([, n]) => ({ n })))
   const visitors = sum(ev('visitor'), (r) => r.detail)
   const knownVisitors = total(ev('visitor'))
 
@@ -97,7 +100,7 @@ export function statsPage(rows, days) {
     .sort((a, b) => b[1].solved - a[1].solved || a[0].localeCompare(b[0]))
     .map(([id, c]) => row([id, c.solved, c.failed, c.hints, c.solutions]))
 
-  const special = new Set(['python-ready', 'python-failed', 'run-timeout', 'lesson-solved', 'challenge-solved', 'hint-shown', 'solution-shown', 'visitor', 'visit-pages', 'visit-time', 'check-failed', 'page-error'])
+  const special = new Set(['python-ready', 'python-failed', 'run-timeout', 'lesson-solved', 'challenge-solved', 'hint-shown', 'solution-shown', 'visitor', 'visit-end', 'visit-pages', 'visit-time', 'check-failed', 'page-error'])
   const features = events.filter((e) => !special.has(e.event))
 
   const range = [7, 30, 90, 365].map((d) => (d === days ? `<strong>${d} days</strong>` : `<a href="?days=${d}">${d} days</a>`)).join(' · ')
@@ -136,7 +139,7 @@ ${table('Where visits come from', byCount(sum(visits, (r) => r.ref || 'Direct or
 ${table('Devices', byCount(sum(visits, (r) => r.device || 'unknown')), { label: 'Device' })}
 ${table('Python load time', byOrder(sum(ev('python-ready'), (r) => r.detail)), { label: 'Time', note: `${fmt(failed)} failed to load.` })}
 ${table('Pages per visit', byOrder(visitPages), { label: 'Pages', note: 'Counted when the tab closes, so phones that drop background tabs are slightly undercounted.' })}
-${table('Time per visit', byOrder(sum(ev('visit-time'), (r) => r.detail)), { label: 'Time' })}
+${table('Time per visit', byOrder(visitTime), { label: 'Time' })}
 ${table('New or returning', byOrder(visitors), { label: 'Visitor', note: 'Returning means this browser already had progress, drafts or a theme saved.' })}
 ${table('Page errors by area', byCount(sum(ev('page-error'), (r) => r.detail)), { label: 'Area', note: 'Script errors on our pages. No error text is sent.' })}
 </div>

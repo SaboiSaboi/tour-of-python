@@ -9,7 +9,7 @@ test('accepts the three kinds the site sends', () => {
   assert.deepEqual(ok({ k: 'visit', n: '/', r: 'https://News.Example.com', d: 'mobile' }), { kind: 'visit', name: '/', ref: 'https://news.example.com', device: 'mobile' })
   assert.deepEqual(ok({ k: 'page', n: '/mine/*' }), { kind: 'page', name: '/mine/*', ref: '', device: '' })
   assert.deepEqual(ok({ k: 'event', n: 'lesson-solved/01-welcome/01-hello' }), { kind: 'event', name: 'lesson-solved/01-welcome/01-hello', ref: '', device: '' })
-  for (const n of ['python-ready/under-5s', 'hint-shown/debugging/off-by-one/2', 'interview-started/3', 'share-copied', 'visitor/returning', 'visit-pages/11-plus', 'visit-time/1-5m', 'check-failed/02-basics/06-palindromes', 'page-error/tour']) assert.ok(ok({ k: 'event', n }), n)
+  for (const n of ['python-ready/under-5s', 'hint-shown/debugging/off-by-one/2', 'interview-started/3', 'share-copied', 'visitor/returning', 'visit-pages/11-plus', 'visit-time/1-5m', 'visit-end/2-3/1-5m', 'visit-end/11-plus/over-30m', 'check-failed/02-basics/06-palindromes', 'page-error/tour']) assert.ok(ok({ k: 'event', n }), n)
   for (const n of ['/', '/tour/01-welcome/01-hello', '/challenges/debugging/off-by-one', '/mine/*']) assert.ok(ok({ k: 'page', n }), n)
 })
 
@@ -75,7 +75,7 @@ test('stats page shows engagement, returning visitors and failed checks', () => 
   const ev = (name, n) => ({ day: '2026-12-02', kind: 'event', name, ref: '', device: '', n })
   const html = statsPage(
     [
-      ev('visit-pages/1', 3), ev('visit-pages/4-10', 1),
+      ev('visit-end/1/under-10s', 2), ev('visit-pages/1', 1), ev('visit-end/4-10/5-30m', 1),
       ev('visitor/new', 3), ev('visitor/returning', 1),
       ev('lesson-solved/02-basics/06-palindromes', 2), ev('check-failed/02-basics/06-palindromes', 5),
       ev('check-failed/debugging/off-by-one', 7), ev('page-error/tour', 2),
@@ -88,6 +88,8 @@ test('stats page shows engagement, returning visitors and failed checks', () => 
   assert.match(html, /<td>02-basics\/06-palindromes<\/td><td class="n">2<\/td><td class="n">5<\/td><td class="n">0<\/td>/)
   assert.match(html, /<td>02-basics<\/td><td class="n">1<\/td><td class="n">2<\/td><td class="n">5<\/td>/)
   assert.match(html, /<td>debugging\/off-by-one<\/td><td class="n">0<\/td><td class="n">7<\/td>/)
+  assert.match(html, /<td>under-10s<\/td><td class="n">2<\/td>/)
+  assert.match(html, /<td>5-30m<\/td><td class="n">1<\/td>/)
   // New events don't also show up under Features.
-  assert.ok(!/Features[\s\S]*visit-pages/.test(html))
+  assert.ok(!/Features[\s\S]*visit-(pages|end)/.test(html))
 })
