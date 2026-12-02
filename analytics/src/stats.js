@@ -320,7 +320,7 @@ ${health('Page errors', total(ev('page-error')), 0)}
 <h2>Audience</h2>
 <div class="cols">
 ${section('Top pages', '', bars(byCount(sum(pages, (r) => r.name)), { mono: true }))}
-${section('Where visits come from', 'Tagged links (?ref=hn) count even when an app hides the referrer. Direct means typed, bookmarked, or opened from an app that sends nothing.', bars(byCount(sum(visits, (r) => sourceName(r.ref))), { fmtName: (k) => esc(k) }))}
+${section('Where visits come from', 'Direct means no source was sent: a typed address, a bookmark, or an app. Add ?ref= to links you share (like ?ref=hn) to see them by name.', bars(byCount(sum(visits, (r) => sourceName(r.ref))), { fmtName: (k) => esc(k) }))}
 <section class="card"><h3>Devices</h3>${segmented(byCount(sum(visits, (r) => r.device || 'unknown')))}
 <h3 class="gap">New or returning</h3><p class="note">Returning means this browser already had progress, drafts or a theme saved.</p>${segmented(byOrder(visitors))}</section>
 </div>
