@@ -1,0 +1,5 @@
+[
+  "In common_tags, checking `tag in right` and `tag not in result` scans lists linearly inside a loop.",
+  "Converting `right` to a `set` (or intersecting sets) turns membership checks into O(1) average time.",
+  "In has_target_pair, store previously seen numbers in a `set` and check whether `target - num` is already in it."
+]

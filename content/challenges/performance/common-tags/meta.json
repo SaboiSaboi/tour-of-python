@@ -1,0 +1,14 @@
+{
+  "title": "Common tags and pair sums: right answer, too slow",
+  "difficulty": 2,
+  "minutes": 15,
+  "concepts": [
+    "time complexity",
+    "sets",
+    "hashing"
+  ],
+  "files": [
+    "tags.py"
+  ],
+  "test": "test_tags.py"
+}
