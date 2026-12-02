@@ -34,9 +34,9 @@ useHead({ title: 'Privacy · Tour of Python' })
 
       <h2 class="text-lg font-semibold">What we count</h2>
       <div class="prose [&>:first-child]:mt-0">
-        <p>We run our own small counter on Cloudflare. For each visit it adds one to a daily total for:</p>
+        <p>We run our own small counter. For each visit it adds one to a daily total for:</p>
         <ul>
-          <li>the page, and the site you came from (just its address, like news.ycombinator.com)</li>
+          <li>the page, and the site you came from</li>
           <li>whether the device is a phone, tablet or computer</li>
           <li>whether this browser has been here before, worked out from what it already saved</li>
           <li>actions like a lesson solved, a check that didn't pass, or Python failing to load</li>
@@ -68,25 +68,10 @@ useHead({ title: 'Privacy · Tour of Python' })
 
       <h2 class="text-lg font-semibold">Other services</h2>
       <div class="prose [&>:first-child]:mt-0">
-        <p>Your browser talks to a few services to make the site work. Each one sees your IP address and follows its own policy.</p>
-        <ul>
-          <li>
-            <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub Pages</a>
-            hosts the site's files.
-          </li>
-          <li>
-            <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" target="_blank" rel="noopener">jsDelivr</a>
-            serves Python (Pyodide) to your browser.
-          </li>
-          <li>
-            <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare</a>
-            runs our counter.
-          </li>
-          <li>
-            <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic</a>,
-            only if you use your own API key.
-          </li>
-        </ul>
+        <p>
+          The site's files, the copy of Python and the counter are served by hosting providers. Like any website, they see your IP
+          address when your browser asks for something, and they follow their own privacy policies.
+        </p>
       </div>
 
       <h2 class="text-lg font-semibold">No guarantees</h2>
