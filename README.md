@@ -13,6 +13,20 @@ bugs, speed up slow code, solve algorithm problems and work through a system
 design. It's for job seekers who want to brush up on fundamentals and get
 ready for technical interviews.
 
+<a href="https://tourofpython.dev">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/landing-dark.png">
+    <img src="docs/images/landing-light.png" alt="The Tour of Python home page: the name, what the tour is, and a two sum lesson with its output and 5 of 5 tests passed." width="100%">
+  </picture>
+</a>
+
+Every lesson runs real Python in your browser. Exercises check your answer:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/lesson-dark.png">
+  <img src="docs/images/lesson-light.png" alt="A lesson page: the tour contents on the left, the lesson text in the middle, and the editor on the right with 5 of 5 tests passed." width="100%">
+</picture>
+
 ## Why
 
 - **Free and open source.** No ads. The code is MIT and the lessons are CC BY.
