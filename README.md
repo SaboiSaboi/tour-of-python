@@ -9,8 +9,8 @@
 **Try it: <https://tourofpython.dev>**
 
 A tour of Python in the style of the Go tour, plus interview practice: fix
-planted bugs, speed up slow code, solve algorithm problems and sketch system
-designs. It's for job seekers who want to brush up on fundamentals and get
+bugs, speed up slow code, solve algorithm problems and work through a system
+design. It's for job seekers who want to brush up on fundamentals and get
 ready for technical interviews.
 
 ## Why

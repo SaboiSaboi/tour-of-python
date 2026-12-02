@@ -9,10 +9,10 @@ const contentDir = join(root, 'content')
 const outDir = join(root, 'client', 'public', 'content')
 
 const TRACKS = [
-  { id: 'debugging', title: 'Debugging', blurb: 'Code with planted bugs and tests that are correct. Fix the bugs, and only the bugs.' },
-  { id: 'performance', title: 'Performance', blurb: 'Code that gives the right answer too slowly. Find the hidden loop and fix the complexity.' },
-  { id: 'algorithms', title: 'Algorithms', blurb: 'A problem and a blank function. Plan, code, then explain your complexity.' },
-  { id: 'design', title: 'System design', blurb: 'How to think through a design round, step by step, with a worked example. Nothing to type.' },
+  { id: 'debugging', title: 'Debugging', blurb: 'The tests are right, but the code has bugs. Find them and fix them without changing anything else.' },
+  { id: 'performance', title: 'Performance', blurb: 'The code gives the right answer, but too slowly. Find what makes it slow and fix it.' },
+  { id: 'algorithms', title: 'Algorithms', blurb: 'Solve a classic interview problem from an empty function, then explain how fast your answer runs.' },
+  { id: 'design', title: 'System design', blurb: 'Learn how to answer a design question, step by step, through a worked example.' },
 ]
 
 const read = (p) => readFileSync(p, 'utf8')
