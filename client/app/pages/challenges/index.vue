@@ -1,6 +1,18 @@
 <script setup lang="ts">
 const index = await loadIndex()
 const { isDone } = useProgress()
+
+// Links like /challenges#design jump to that track. The router's own jump
+// scrolls the window, but on wide screens the page scrolls inside <main>, and
+// it can run before the list has rendered. So scroll the section into view
+// here, once it exists, and again if the hash changes on this page.
+const route = useRoute()
+function showTrack() {
+  const el = route.hash ? document.getElementById(decodeURIComponent(route.hash.slice(1))) : null
+  el?.scrollIntoView({ block: 'start' })
+}
+onMounted(() => nextTick(showTrack))
+watch(() => route.hash, () => nextTick(showTrack))
 useHead({ title: 'Challenges · Tour of Python' })
 </script>
 

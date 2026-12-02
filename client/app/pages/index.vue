@@ -38,7 +38,7 @@ const doneIn = (items: { id: string }[]) => items.filter((i) => isDone(`challeng
         </li>
         <li v-for="track in index.challenges" :key="track.id">
           <NuxtLink
-            :to="`/challenges#${track.id}`"
+            :to="track.items.length === 1 ? `/challenges/${track.items[0]!.id}` : `/challenges#${track.id}`"
             class="group grid gap-x-6 gap-y-1 py-4 text-ink no-underline sm:grid-cols-[12rem_1fr_auto]"
           >
             <span class="font-semibold group-hover:text-accent">{{ track.title }}</span>
