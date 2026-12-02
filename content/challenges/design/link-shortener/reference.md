@@ -26,9 +26,10 @@ One good answer, not the only one. Compare reasoning, not wording.
   `201 {"code": "aZ3k9Q", "short_url": "..."}`. 400 for a bad URL, 409 if the
   custom code is taken.
 - `GET /{code}` returns a redirect to the long URL, or 404.
-- **302 (temporary) vs 301 (permanent):** browsers cache a 301 and never come
-  back, which is cheaper but loses click counts and can't be changed later.
-  Choose 302 if analytics or editing matter.
+- **302 (temporary) vs 301 (permanent):** browsers cache a 301 and may skip
+  your server for a long time after. That is cheaper, but you lose click counts
+  and can't take a bad link down for people who already followed it. Choose 302
+  if analytics or disabling links matter.
 
 ## Data model
 

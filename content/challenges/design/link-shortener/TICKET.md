@@ -1,12 +1,9 @@
 # Design a link shortener
 
-Target time: 40 minutes.
-
 ## Prompt
 
-Design a service like a link shortener: someone pastes a long URL and gets a
-short one back, like `sho.rt/aZ3k9Q`. Anyone who opens the short link is sent
-to the long URL.
+Design a link shortener: someone pastes a long URL and gets a short one back,
+like `sho.rt/aZ3k9Q`. Anyone who opens the short link is sent to the long URL.
 
 ## How to work it like an interview
 
@@ -19,5 +16,6 @@ There is no single right answer. Interviewers grade how you get there:
    what breaks and how you would fix it.
 4. **Say the tradeoffs.** Every choice gives something up. Name it.
 
-Fill in each section of the worksheet, then open the reference design and score
-yourself against the checklist.
+Write a sentence or more in each section of the worksheet. Then open the
+reference design, compare it section by section, and score yourself against the
+checklist.
