@@ -76,7 +76,7 @@ function onResult(outcome: RunOutcome, files: Files) {
 
       <slot name="banner" />
 
-      <div v-if="meta.minutes" class="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-line bg-panel px-3 py-2.5">
+      <div v-if="meta.minutes && !isDesign" class="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-line bg-panel px-3 py-2.5">
         <template v-if="interview">
           <InterviewTimer ref="timer" :minutes="meta.minutes" />
           <span class="text-[13px] text-muted">Interview mode: no hints, no solution. Think out loud.</span>
@@ -125,7 +125,7 @@ function onResult(outcome: RunOutcome, files: Files) {
     </section>
 
     <section class="min-h-0" :class="isDesign ? 'lg:overflow-auto' : 'h-[85vh] lg:h-auto'">
-      <DesignWorksheet v-if="isDesign" :challenge="challenge" :interview="interview" @scored="markDone(progressKey)" />
+      <DesignWalkthrough v-if="isDesign" :challenge="challenge" @done="markDone(progressKey)" />
       <Workbench
         v-else
         :id="progressKey"

@@ -13,15 +13,15 @@
     {"id": "bottlenecks", "title": "Bottlenecks and tradeoffs", "prompt": "What breaks first as traffic grows, and what you would change. Name at least one tradeoff you chose."}
   ],
   "checklist": [
-    "Asked or stated requirements before drawing anything",
-    "Noticed reads far outnumber writes and designed for that",
-    "Did a rough storage estimate with real numbers",
-    "Chose 301 vs 302 on purpose, with a reason",
-    "Explained how codes stay unique without a collision race",
-    "Worked out how many characters a code needs",
-    "Put a cache in front of the database for hot links",
-    "Said what happens when the database or cache goes down",
-    "Mentioned abuse: spam links, rate limits",
-    "Named a tradeoff and what was given up"
+    "Ask or state requirements before drawing anything",
+    "Notice that reads far outnumber writes, and design for that",
+    "Do a rough storage estimate with real numbers",
+    "Choose 301 or 302 on purpose, and say why",
+    "Explain how codes stay unique without a collision race",
+    "Work out how many characters a code needs",
+    "Put a cache in front of the database for popular links",
+    "Say what happens when the database or cache goes down",
+    "Bring up abuse: spam links and rate limits",
+    "Name a tradeoff and what it gives up"
   ]
 }
