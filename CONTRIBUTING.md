@@ -73,7 +73,10 @@ content/challenges/<track>/<slug>/
 
 For the design track, `meta.json` also has `worksheet` (sections with `id`,
 `title`, `prompt`) and `checklist` (what a strong answer covers), plus a
-`reference.md`. There is no code to run.
+`reference.md`. There is no code to run. Give `reference.md` one `## `
+heading per worksheet section, in the same order: the app shows each part
+under the learner's matching answer. If the count doesn't match, it shows the
+reference as one block instead.
 
 Tour lessons live in `content/tour/<NN-chapter>/<NN-lesson>/` with
 `lesson.md` and `main.py`. Add `test_main.py` and `solution/main.py` to make
