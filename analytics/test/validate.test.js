@@ -66,8 +66,8 @@ test('stats page adds up visits, pages and events', () => {
     30,
   )
   assert.match(html, /Visits<\/div><div class="value">3</)
-  assert.match(html, /Page views<\/div><div class="value">5</)
-  assert.match(html, /Python failed to load<\/div><div class="value">10\.0%</)
+  assert.match(html, /5 page views/)
+  assert.match(html, /Python failed to load<\/span><span class="hvalue">1 <span class="of">of 10<\/span>/)
   assert.match(html, /<td>debugging\/off-by-one<\/td><td class="n">0<\/td><td class="n">0<\/td><td class="n">4<\/td>/)
 })
 
@@ -84,12 +84,19 @@ test('stats page shows engagement, returning visitors and failed checks', () => 
   )
   assert.match(html, /Left after one page<\/div><div class="value">75%</)
   assert.match(html, /Returning visitors<\/div><div class="value">25%</)
-  assert.match(html, /Page errors<\/div><div class="value">2</)
+  assert.match(html, /Page errors<\/span><span class="hvalue">2</)
   assert.match(html, /<td>02-basics\/06-palindromes<\/td><td class="n">2<\/td><td class="n">5<\/td><td class="n">0<\/td>/)
   assert.match(html, /<td>02-basics<\/td><td class="n">1<\/td><td class="n">2<\/td><td class="n">5<\/td>/)
   assert.match(html, /<td>debugging\/off-by-one<\/td><td class="n">0<\/td><td class="n">7<\/td>/)
-  assert.match(html, /<td>under-10s<\/td><td class="n">2<\/td>/)
-  assert.match(html, /<td>5-30m<\/td><td class="n">1<\/td>/)
+  assert.match(html, /Under 10 s<\/span>.*?<span class="bval">2</)
+  assert.match(html, /5–30 min<\/span>.*?<span class="bval">1</)
   // New events don't also show up under Features.
-  assert.ok(!/Features[\s\S]*visit-(pages|end)/.test(html))
+  assert.ok(!/<h3>Features[\s\S]*visit-(pages|end)/.test(html))
+})
+
+test('daily chart covers every day in the range, with empty days at zero', () => {
+  const html = statsPage([{ day: '2026-12-01', kind: 'visit', name: '/', ref: '', device: 'desktop', n: 4 }], 7, '2026-12-02')
+  assert.equal((html.match(/<g class="col">/g) || []).length, 7)
+  assert.match(html, /<title>2026-12-01: 4 visits<\/title>/)
+  assert.match(html, /<title>2026-11-26: 0 visits<\/title>/)
 })
