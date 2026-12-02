@@ -38,7 +38,11 @@ stores accounts, or holds keys.
   lesson solved, Python failing to load, a share link opened) with our own
   Cloudflare Worker (`analytics/`). A count carries the page path or a fixed
   event name, and for the first page of a visit, the referring site's name and
-  a device size (mobile, tablet or desktop). It never carries code, answers,
+  a device size (mobile, tablet or desktop). When a tab closes, it sends the
+  number of pages seen and the time spent, as ranges ("2-3", "1-5m"). Visits
+  are marked new or returning by whether the browser already had progress,
+  drafts or a theme saved; nothing extra is stored for this. Script errors
+  are counted by area of the site, without the error text. It never carries code, answers,
   AI replies, keys, or anything from a share link. The Worker checks each
   count against a strict format and stores daily totals only: no IP address,
   user agent or ID. No cookies, and nothing is counted when the browser sends

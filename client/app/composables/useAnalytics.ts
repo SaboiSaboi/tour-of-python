@@ -11,6 +11,10 @@ type Count = { k: 'visit' | 'page' | 'event'; n: string; r?: string; d?: string 
 
 let enabledCache: boolean | null = null
 let firstView = true
+let pagesSeen = 0
+let visitStart = 0
+let returning = false
+let errorsSent = 0
 
 function endpoint(): string {
   const url = String(useRuntimeConfig().public.analyticsUrl || '').trim()
@@ -58,8 +62,13 @@ function device(): string {
 /** The first page of a tab is a visit, with the referring site and device size. */
 export function trackPage(path: string) {
   const n = analyticsPath(path)
+  pagesSeen++
   if (!firstView) return send({ k: 'page', n })
   firstView = false
+  visitStart = performance.now()
+  // New or returning, from what this browser already saved (progress, drafts,
+  // a theme). Nothing new is stored to work this out.
+  track('visitor', returning ? 'returning' : 'new')
   let r = ''
   try {
     const ref = document.referrer ? new URL(document.referrer) : null
@@ -76,6 +85,50 @@ export function trackPage(path: string) {
  */
 export function track(event: string, detail?: string) {
   send({ k: 'event', n: detail ? `${event}/${detail}` : event })
+}
+
+const pagesBucket = (n: number) => (n <= 1 ? '1' : n <= 3 ? '2-3' : n <= 10 ? '4-10' : '11-plus')
+function timeBucket(ms: number): string {
+  const s = ms / 1000
+  return s < 10 ? 'under-10s' : s < 60 ? '10-60s' : s < 300 ? '1-5m' : s < 1800 ? '5-30m' : 'over-30m'
+}
+
+// The route's first part, so errors are grouped by area, never by full URL.
+const area = () => location.pathname.split('/')[1] || 'home'
+
+/**
+ * Start listening. Call once, before any page renders: it checks whether
+ * this browser has been here before, counts how long each visit was when the
+ * tab closes, and counts (never describes) script errors.
+ */
+export function startAnalytics() {
+  if (!enabled()) return
+  try {
+    returning = Object.keys(localStorage).some((k) => k.startsWith('top:'))
+  } catch {
+    /* storage blocked: count as new */
+  }
+  // pagehide fires when the tab closes or navigates away. It can miss a phone
+  // that kills a background tab, so these slightly undercount long visits.
+  addEventListener(
+    'pagehide',
+    () => {
+      if (!pagesSeen) return
+      track('visit-pages', pagesBucket(pagesSeen))
+      track('visit-time', timeBucket(performance.now() - visitStart))
+    },
+    { once: true },
+  )
+  const countError = (fromOurPage: boolean) => {
+    // A few per tab at most, so a loop of errors can't flood the counter.
+    if (!fromOurPage || errorsSent >= 3) return
+    errorsSent++
+    track('page-error', area())
+  }
+  // Only errors from our own scripts. Browser extensions and other sites'
+  // scripts show up as "Script error." or with another file's address.
+  addEventListener('error', (e) => countError(Boolean(e.filename?.startsWith(location.origin)) && e.message !== 'Script error.'))
+  addEventListener('unhandledrejection', () => countError(true))
 }
 
 /** The repo id inside a progress key, or '' for your own and shared challenges. */

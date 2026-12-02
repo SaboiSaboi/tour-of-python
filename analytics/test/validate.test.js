@@ -9,7 +9,7 @@ test('accepts the three kinds the site sends', () => {
   assert.deepEqual(ok({ k: 'visit', n: '/', r: 'https://News.Example.com', d: 'mobile' }), { kind: 'visit', name: '/', ref: 'https://news.example.com', device: 'mobile' })
   assert.deepEqual(ok({ k: 'page', n: '/mine/*' }), { kind: 'page', name: '/mine/*', ref: '', device: '' })
   assert.deepEqual(ok({ k: 'event', n: 'lesson-solved/01-welcome/01-hello' }), { kind: 'event', name: 'lesson-solved/01-welcome/01-hello', ref: '', device: '' })
-  for (const n of ['python-ready/under-5s', 'hint-shown/debugging/off-by-one/2', 'interview-started/3', 'share-copied']) assert.ok(ok({ k: 'event', n }), n)
+  for (const n of ['python-ready/under-5s', 'hint-shown/debugging/off-by-one/2', 'interview-started/3', 'share-copied', 'visitor/returning', 'visit-pages/11-plus', 'visit-time/1-5m', 'check-failed/02-basics/06-palindromes', 'page-error/tour']) assert.ok(ok({ k: 'event', n }), n)
   for (const n of ['/', '/tour/01-welcome/01-hello', '/challenges/debugging/off-by-one', '/mine/*']) assert.ok(ok({ k: 'page', n }), n)
 })
 
@@ -68,5 +68,26 @@ test('stats page adds up visits, pages and events', () => {
   assert.match(html, /Visits<\/div><div class="value">3</)
   assert.match(html, /Page views<\/div><div class="value">5</)
   assert.match(html, /Python failed to load<\/div><div class="value">10\.0%</)
-  assert.match(html, /<td>debugging\/off-by-one<\/td><td class="n">0<\/td><td class="n">4<\/td>/)
+  assert.match(html, /<td>debugging\/off-by-one<\/td><td class="n">0<\/td><td class="n">0<\/td><td class="n">4<\/td>/)
+})
+
+test('stats page shows engagement, returning visitors and failed checks', () => {
+  const ev = (name, n) => ({ day: '2026-12-02', kind: 'event', name, ref: '', device: '', n })
+  const html = statsPage(
+    [
+      ev('visit-pages/1', 3), ev('visit-pages/4-10', 1),
+      ev('visitor/new', 3), ev('visitor/returning', 1),
+      ev('lesson-solved/02-basics/06-palindromes', 2), ev('check-failed/02-basics/06-palindromes', 5),
+      ev('check-failed/debugging/off-by-one', 7), ev('page-error/tour', 2),
+    ],
+    30,
+  )
+  assert.match(html, /Left after one page<\/div><div class="value">75%</)
+  assert.match(html, /Returning visitors<\/div><div class="value">25%</)
+  assert.match(html, /Page errors<\/div><div class="value">2</)
+  assert.match(html, /<td>02-basics\/06-palindromes<\/td><td class="n">2<\/td><td class="n">5<\/td><td class="n">0<\/td>/)
+  assert.match(html, /<td>02-basics<\/td><td class="n">1<\/td><td class="n">2<\/td><td class="n">5<\/td>/)
+  assert.match(html, /<td>debugging\/off-by-one<\/td><td class="n">0<\/td><td class="n">7<\/td>/)
+  // New events don't also show up under Features.
+  assert.ok(!/Features[\s\S]*visit-pages/.test(html))
 })
