@@ -36,6 +36,13 @@ function split(name) {
 
 const empty = '<p class="empty">Nothing yet.</p>'
 
+function sourceName(ref) {
+  if (!ref) return 'Direct or unknown'
+  if (ref === 'self') return 'From this site (reload or new tab)'
+  if (ref.startsWith('tag:')) return `${ref.slice(4)} (tagged link)`
+  return ref.replace(/^https?:\/\//, '')
+}
+
 function section(title, note, body, cls = '') {
   return `<section class="card ${cls}"><h3>${esc(title)}</h3>${note ? `<p class="note">${esc(note)}</p>` : ''}${body}</section>`
 }
@@ -203,7 +210,7 @@ export function statsPage(rows, days, today = new Date().toISOString().slice(0, 
     series.push({ day, n: perDay.get(day) || 0 })
   }
   const totalVisits = total(visits)
-  const topSource = byCount(sum(visits.filter((r) => r.ref), (r) => r.ref.replace(/^https?:\/\//, '')))[0]
+  const topSource = byCount(sum(visits.filter((r) => r.ref && r.ref !== 'self'), (r) => sourceName(r.ref)))[0]
   const dailyTable = series
     .slice()
     .reverse()
@@ -291,7 +298,7 @@ footer{margin-top:40px;color:var(--muted);font-size:12px}
 
 <div class="hero">
 <section class="card herofig">${tile('Visits', fmt(totalVisits), `${fmt(total(pages))} page views · last ${days} days`).replace('class="tile"', 'class="fig"')}
-${topSource ? `<div class="topsrc"><div class="label">Top referring site</div><div class="srcname">${esc(topSource[0])}</div><div class="sub">${fmt(topSource[1])} visit${topSource[1] === 1 ? '' : 's'} · ${pct(topSource[1], totalVisits)} of all</div></div>` : ''}</section>
+${topSource ? `<div class="topsrc"><div class="label">Top source</div><div class="srcname">${esc(topSource[0])}</div><div class="sub">${fmt(topSource[1])} visit${topSource[1] === 1 ? '' : 's'} · ${pct(topSource[1], totalVisits)} of all</div></div>` : ''}</section>
 <section class="card"><h3>Visits per day</h3>${totalVisits ? `<div class="chartwrap">${dailyChart(series)}</div>` : empty}
 ${dailyTable.length ? `<details><summary>Show as table</summary>${grid(['Day', 'Visits'], dailyTable)}</details>` : ''}</section>
 </div>
@@ -313,7 +320,7 @@ ${health('Page errors', total(ev('page-error')), 0)}
 <h2>Audience</h2>
 <div class="cols">
 ${section('Top pages', '', bars(byCount(sum(pages, (r) => r.name)), { mono: true }))}
-${section('Where visits come from', '', bars(byCount(sum(visits, (r) => r.ref || 'Direct or unknown')), { fmtName: (k) => esc(k.replace(/^https?:\/\//, '')) }))}
+${section('Where visits come from', 'Tagged links (?ref=hn) count even when an app hides the referrer. Direct means typed, bookmarked, or opened from an app that sends nothing.', bars(byCount(sum(visits, (r) => sourceName(r.ref))), { fmtName: (k) => esc(k) }))}
 <section class="card"><h3>Devices</h3>${segmented(byCount(sum(visits, (r) => r.device || 'unknown')))}
 <h3 class="gap">New or returning</h3><p class="note">Returning means this browser already had progress, drafts or a theme saved.</p>${segmented(byOrder(visitors))}</section>
 </div>

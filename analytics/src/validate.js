@@ -26,6 +26,11 @@ function validName(kind, name) {
   return EVENTS.has(event) && (i < 0 || DETAIL.test(name.slice(i + 1)))
 }
 const ORIGIN = /^https?:\/\/[a-z0-9.-]{1,100}(:\d{1,5})?$/
+// Link tags (?ref=hn on a shared link). Add one here before using it in a post.
+export const TAGS = new Set([
+  'hn', 'reddit', 'lobsters', 'x', 'bluesky', 'mastodon', 'linkedin', 'devto',
+  'producthunt', 'github', 'youtube', 'discord', 'slack', 'email', 'newsletter',
+])
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|curl|wget|python-requests|httpclient/i
 
 export const MAX_BODY = 1024
@@ -47,7 +52,8 @@ export function parseCount(body) {
   if (!KINDS.has(k) || !validName(k, n)) return null
   if (typeof r !== 'string' || typeof d !== 'string' || !DEVICES.has(d)) return null
   const ref = r.toLowerCase()
-  if (ref && !ORIGIN.test(ref)) return null
+  // A site's origin, "self" (from this site), or a known link tag.
+  if (ref && ref !== 'self' && !ORIGIN.test(ref) && !(ref.startsWith('tag:') && TAGS.has(ref.slice(4)))) return null
   // Only a visit (the first page of a tab) carries where it came from and the device.
   if (k !== 'visit' && (ref || d)) return null
   return { kind: k, name: n, ref, device: d }
