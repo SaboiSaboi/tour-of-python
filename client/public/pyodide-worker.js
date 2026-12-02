@@ -16,6 +16,11 @@ const ready = (async () => {
   py.FS.writeFile(`${LIB}/checks.py`, checksSrc)
   py.runPython(`import sys; sys.path.insert(0, "${LIB}")`)
   runner = py.pyimport('runner')
+  // asyncio.run() gets an event loop that sleeps while it waits, so it works
+  // the same in every browser. Pyodide's own loop needs WebAssembly stack
+  // switching, which Safari and many phones lack, and which fails with
+  // SuspendError in Safari versions that have it.
+  runner.use_blocking_event_loop()
   return py
 })()
 
@@ -35,32 +40,13 @@ function writeFiles(py, files) {
   for (const [name, text] of Object.entries(files)) py.FS.writeFile(`${WORK}/${name}`, text)
 }
 
-// callPromising lets Python code block on the browser's event loop, so
-// asyncio.run() works. It exists in every browser but throws where WebAssembly
-// stack switching is missing (Safari, most phones). It throws before running
-// any Python, so a plain call afterwards is safe. There everything except
-// asyncio.run() still works. Remember the answer so it's only tried once.
-let stackSwitching = true
-
-async function call(fn, entry) {
-  if (stackSwitching && typeof fn.callPromising === 'function') {
-    try {
-      return await fn.callPromising(WORK, entry)
-    } catch (err) {
-      if (!/stack switching/i.test(String(err))) throw err
-      stackSwitching = false
-    }
-  }
-  return fn(WORK, entry)
-}
-
-self.onmessage =async (event) => {
+self.onmessage = async (event) => {
   const { id, kind, files, entry } = event.data
   try {
     const py = await ready
     writeFiles(py, files)
     const fn = kind === 'test' ? runner.run_tests : runner.run_script
-    const json = await call(fn, entry)
+    const json = fn(WORK, entry)
     postMessage({ type: 'result', id, result: JSON.parse(json) })
   } catch (err) {
     postMessage({ type: 'result', id, error: String(err) })

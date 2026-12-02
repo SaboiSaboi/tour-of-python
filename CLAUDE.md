@@ -25,9 +25,11 @@ algorithms, system design) for job seekers. See README.md for the full layout.
   any AI chat and pasting the reply back. The optional Anthropic key path calls
   the provider directly from the browser with the user's own key. There is no
   server proxy and no project key.
-- Async code runs because the Pyodide worker calls Python with
-  `callPromising` (stack switching). Threads and `input()` don't work in the
-  browser, so content must not depend on them.
+- Async code runs because the runner gives `asyncio.run()` an event loop that
+  sleeps while it waits (`use_blocking_event_loop` in `runner/runner.py`).
+  Pyodide's own loop needs WebAssembly stack switching, which Safari and many
+  phones lack, so the worker calls Python directly in every browser. Threads
+  and `input()` don't work in the browser, so content must not depend on them.
 - Usage counts go to our own Cloudflare Worker + D1 (`analytics/`), not a
   third-party service. It stores daily totals, plus per-minute open-tab
   counts for "Online now" that a cron deletes after 10 minutes. Never send
