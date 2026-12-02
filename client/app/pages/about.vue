@@ -23,7 +23,7 @@ const faqs = [
   },
   {
     q: 'Do you track me?',
-    a: "We count visits and a few actions, like a lesson solved or Python failing to load, with our own small counter. It uses no cookies, stores nothing in your browser, and keeps only daily totals. The counts don't include your code, answers or anything you type, and they aren't tied to you. If your browser sends Do Not Track or Global Privacy Control, nothing is counted.",
+    a: "We count visits and a few actions, like a lesson solved, a check that didn't pass, or Python failing to load, with our own small counter. When you leave, it counts roughly how many pages you saw and how long you stayed, in ranges like 2 to 3 pages or 1 to 5 minutes. It uses no cookies, stores nothing in your browser, and keeps only daily totals. The counts don't include your code, answers or anything you type, and they aren't tied to you. If your browser sends Do Not Track or Global Privacy Control, nothing is counted.",
   },
   {
     q: 'Do I need an AI or an API key?',
