@@ -1,0 +1,16 @@
+{
+  "title": "Group anagrams",
+  "difficulty": 2,
+  "minutes": 20,
+  "concepts": [
+    "hashing",
+    "sorting",
+    "grouping",
+    "edge cases"
+  ],
+  "files": [
+    "anagrams.py"
+  ],
+  "test": "test_anagrams.py",
+  "explain": "Before you see the solution: describe how you choose a canonical key for each word, and state the time and space complexity."
+}
