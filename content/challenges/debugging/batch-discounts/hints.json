@@ -1,0 +1,5 @@
+[
+  "Run the tests first to see all three failures: the 10-kit boundary, the discounted total for 20 kits, and the second invoice call.",
+  "Check `line_total`: what does `qty > 10` do when `qty` is 10, and what does multiplying by `0.20` compute?",
+  "Check `dedupe_lines`: why does the second call remember SKUs from the first call? Look at the default value in the function signature."
+]
