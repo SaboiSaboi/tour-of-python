@@ -15,15 +15,22 @@ const previewLesson = '10-patterns/04-two-sum'
   <div class="page">
     <section class="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-14">
       <div class="min-w-0">
-        <h1 class="text-3xl font-bold tracking-tight text-balance sm:text-5xl">Practise Python for real interviews.</h1>
-        <p class="mt-4 max-w-[52ch] text-lg text-pretty text-muted">
-          Short lessons with code you run right here, then the problems interviews use: planted bugs, slow code, algorithms and system
-          design.
+        <h1 class="text-4xl font-bold tracking-tight sm:text-6xl">Tour of Python</h1>
+        <p class="mt-2 text-xl font-semibold tracking-tight text-balance sm:text-2xl">Practise Python for real interviews.</p>
+        <p class="mt-4 max-w-[54ch] text-lg text-pretty text-muted">
+          Short pages, one idea each, with code you run right here. Modelled on
+          <a href="https://go.dev/tour/" target="_blank" rel="noopener" class="text-muted underline decoration-line underline-offset-4 hover:text-ink">A Tour of Go</a>,
+          then on to the problems interviews use: planted bugs, slow code, algorithms and system design.
         </p>
-        <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink" aria-label="At a glance">
+        <ul class="mt-5 grid w-fit grid-cols-2 gap-x-6 gap-y-2 text-sm text-ink xl:flex xl:flex-wrap xl:gap-x-4" aria-label="At a glance">
           <li class="flex items-center gap-1.5"><AppIcon name="book" :size="15" class="text-muted" /> {{ lessons.length }} lessons</li>
           <li class="flex items-center gap-1.5"><AppIcon name="terminal" :size="15" class="text-muted" /> Runs in your browser</li>
-          <li class="flex items-center gap-1.5"><AppIcon name="github" :size="15" class="text-muted" /> Free and open source</li>
+          <li class="flex items-center gap-1.5"><AppIcon name="check" :size="15" class="text-muted" /> Free</li>
+          <li>
+            <a :href="repoUrl" target="_blank" rel="noopener" class="flex items-center gap-1.5 text-ink underline decoration-line underline-offset-4 hover:text-accent">
+              <AppIcon name="github" :size="15" class="text-muted" /> Open source on GitHub
+            </a>
+          </li>
         </ul>
         <div class="mt-7 flex flex-wrap gap-2">
           <NuxtLink v-if="firstUndone" :to="`/tour/${firstUndone.id}`" class="btn btn-primary px-4 py-2 text-base">
