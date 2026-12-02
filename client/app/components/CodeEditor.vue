@@ -34,10 +34,14 @@ onMounted(() => {
           { key: 'Mod-Shift-Enter', run: () => (emit('check'), true) },
           { key: 'Mod-Enter', run: () => (emit('run'), true) },
         ]),
-        // Blend into the panel around it, in both themes.
+        // Wrap long lines instead of running them off the edge: a learner
+        // can't see code hidden past the right side, least of all on a phone.
+        EditorView.lineWrapping,
+        // Blend into the panel around it, in both themes, with room on the right.
         EditorView.theme({
           '&': { backgroundColor: 'var(--code-bg)' },
           '.cm-gutters': { backgroundColor: 'var(--code-bg)', border: 'none' },
+          '.cm-content': { paddingRight: '12px' },
         }),
         theme.of(themeFor()),
         editable.of(editableFor()),

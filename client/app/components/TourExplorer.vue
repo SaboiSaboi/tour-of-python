@@ -23,14 +23,14 @@ onMounted(() => root.value?.querySelector('[aria-current="page"]')?.scrollIntoVi
 
 <template>
   <nav ref="root" class="h-full overflow-auto py-2 text-[13px]" aria-label="Tour contents">
-    <div class="flex items-center justify-between px-3 pb-2">
+    <div class="flex items-center justify-between pr-3 pl-4 pb-2">
       <NuxtLink to="/tour" class="font-mono text-[11px] font-semibold tracking-wide text-muted no-underline hover:text-ink">EXPLORER</NuxtLink>
       <slot name="actions" />
     </div>
     <ul>
       <li v-for="(c, i) in index.tour" :key="c.id">
         <button
-          class="flex w-full cursor-pointer items-center gap-1 px-2 py-1 text-left text-ink hover:bg-sunken"
+          class="flex w-full cursor-pointer items-center gap-1 px-3 py-1 text-left text-ink hover:bg-sunken"
           :aria-expanded="openChapters.has(c.id)"
           @click="toggle(c.id)"
         >
@@ -46,7 +46,7 @@ onMounted(() => root.value?.querySelector('[aria-current="page"]')?.scrollIntoVi
             <NuxtLink
               :to="`/tour/${l.id}`"
               :aria-current="l.id === currentId ? 'page' : undefined"
-              class="flex items-center gap-2 py-1 pr-2 pl-9 no-underline"
+              class="flex items-center gap-2 py-1 pr-3 pl-10 no-underline"
               :class="l.id === currentId ? 'bg-accent-soft text-ink' : 'text-muted hover:bg-sunken hover:text-ink'"
               @click="emit('navigate')"
             >
