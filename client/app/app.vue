@@ -7,10 +7,9 @@ const themeIcon = computed(() => ({ system: 'monitor', light: 'sun', dark: 'moon
 const nextTheme = () => setTheme(order[(order.indexOf(choice.value) + 1) % order.length]!)
 const mod = ref('Ctrl')
 
-// Workspace pages (editor on screen) run edge to edge, so the bar does too and
-// lines up with the explorer and editor. Reading pages share one centred width.
+// The bar has one layout on every page, full width with the same padding, so
+// the logo, nav and search don't shift as you move between pages.
 const route = useRoute()
-const fullBleed = computed(() => /^\/(tour\/[^/]+\/[^/]+|challenges\/[^/]+\/[^/]+|mine\/[^/]+|play|create)\/?$/.test(route.path))
 onMounted(() => (mod.value = modKey()))
 
 // Four destinations. The builder lives under My challenges (and the
@@ -29,7 +28,7 @@ const links = [
       Skip to content
     </a>
     <header class="border-b border-line bg-panel">
-      <div class="mx-auto flex w-full flex-wrap items-center gap-x-4 gap-y-0 md:h-12 md:flex-nowrap lg:gap-x-6" :class="fullBleed ? 'px-4' : 'max-w-6xl px-4 sm:px-6'">
+      <div class="flex w-full flex-wrap items-center gap-x-4 gap-y-0 px-4 md:h-12 md:flex-nowrap lg:gap-x-6">
       <NuxtLink to="/" class="flex h-12 items-center gap-2 font-mono text-[13px] font-semibold text-ink no-underline">
         <svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true">
           <rect width="32" height="32" rx="7" fill="var(--accent)" />
@@ -38,7 +37,7 @@ const links = [
         tour-of-python
       </NuxtLink>
 
-      <nav class="order-last -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto border-t border-line px-2 sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-4 md:order-none md:mx-0 md:w-auto md:border-0 md:px-0" aria-label="Main">
+      <nav class="order-last -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto border-t border-line px-2 md:order-none md:mx-0 md:w-auto md:border-0 md:px-0" aria-label="Main">
         <NuxtLink
           v-for="l in links"
           :key="l.to"

@@ -57,7 +57,7 @@ useHead({ title: `${lesson.title} · Tour of Python` })
 <template>
   <div
     class="grid w-full grid-cols-[minmax(0,1fr)] lg:h-full"
-    :class="explorerOpen ? 'lg:grid-cols-[15.5rem_minmax(320px,0.9fr)_minmax(0,1.1fr)]' : 'lg:grid-cols-[minmax(320px,0.9fr)_minmax(0,1.1fr)]'"
+    :class="explorerOpen ? 'lg:grid-cols-[16.5rem_minmax(320px,0.9fr)_minmax(0,1.1fr)]' : 'lg:grid-cols-[minmax(320px,0.9fr)_minmax(0,1.1fr)]'"
   >
     <aside v-if="explorerOpen" class="hidden min-h-0 border-r border-line bg-panel lg:block">
       <TourExplorer :index="index" :current-id="lesson.id">
