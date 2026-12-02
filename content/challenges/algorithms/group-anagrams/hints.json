@@ -1,0 +1,5 @@
+[
+  "Two words are anagrams if and only if their sorted characters are identical.",
+  "Use a dict (or defaultdict(list)) keyed by ''.join(sorted(word)); Python dicts preserve insertion order.",
+  "For very short words, sorting each word takes O(k log k), giving O(n * k log k) overall."
+]
