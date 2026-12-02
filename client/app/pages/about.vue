@@ -75,8 +75,9 @@ useHead({ title: 'About · Tour of Python' })
         <li>
           <NuxtLink to="/challenges" class="font-semibold">Challenges</NuxtLink>
           <p class="text-muted">
-            {{ challenges }} interview-style problems in four tracks: debugging, performance, algorithms and system design. Each has a
-            target time and an interview mode that hides hints and starts the clock.
+            {{ challenges }} interview-style problems in four tracks: debugging, performance, algorithms and system design. The code
+            challenges have a target time and an interview mode that hides hints and starts the clock. System design is a step-by-step
+            walkthrough of how to think through the round.
           </p>
         </li>
         <li>

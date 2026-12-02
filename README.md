@@ -37,7 +37,7 @@ Some lessons end in a small exercise with a **Check** button.
 | Debugging | Code with planted bugs, and tests that are correct | Tests pass. It also warns if you changed far more lines than there were bugs |
 | Performance | Code that's right but too slow | Tests pass, plus a speed test: the code is timed on an input and on one 8 times bigger, and fails if it slows down faster than the target complexity |
 | Algorithms | A problem and an empty function | Tests, including a speed test. You must write your approach and complexity before the solution unlocks |
-| System design | An open prompt and a worksheet | A reference design and a checklist you score yourself against |
+| System design | A walkthrough of one design question, step by step | How a strong answer handles each step, and what interviewers listen for |
 
 Every challenge has a target time. **Interview mode** starts a clock and hides
 hints and solutions.

@@ -12,7 +12,7 @@ const TRACKS = [
   { id: 'debugging', title: 'Debugging', blurb: 'Code with planted bugs and tests that are correct. Fix the bugs, and only the bugs.' },
   { id: 'performance', title: 'Performance', blurb: 'Code that gives the right answer too slowly. Find the hidden loop and fix the complexity.' },
   { id: 'algorithms', title: 'Algorithms', blurb: 'A problem and a blank function. Plan, code, then explain your complexity.' },
-  { id: 'design', title: 'System design', blurb: 'An open prompt and a worksheet. Compare your design with a reference and score it.' },
+  { id: 'design', title: 'System design', blurb: 'How to think through a design round, step by step, with a worked example. Nothing to type.' },
 ]
 
 const read = (p) => readFileSync(p, 'utf8')

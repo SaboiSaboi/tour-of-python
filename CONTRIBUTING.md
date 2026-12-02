@@ -71,12 +71,12 @@ content/challenges/<track>/<slug>/
 3. Put the fixed code in `solution/`, with a `WHY.md`.
 4. Check that the starter fails and the solution passes.
 
-For the design track, `meta.json` also has `worksheet` (sections with `id`,
-`title`, `prompt`) and `checklist` (what a strong answer covers), plus a
-`reference.md`. There is no code to run. Give `reference.md` one `## `
-heading per worksheet section, in the same order: the app shows each part
-under the learner's matching answer. If the count doesn't match, it shows the
-reference as one block instead.
+For the design track, `meta.json` also has `worksheet` (the steps of the
+walkthrough, each with `id`, `title` and the question to think about as
+`prompt`) and `checklist` (what interviewers listen for, written as advice).
+`reference.md` holds the strong answer, with one `## ` heading per step in the
+same order: the app opens each part under its step. If the count doesn't
+match, it shows the reference as one block instead. There is no code to run.
 
 Tour lessons live in `content/tour/<NN-chapter>/<NN-lesson>/` with
 `lesson.md` and `main.py`. Add `test_main.py` and `solution/main.py` to make

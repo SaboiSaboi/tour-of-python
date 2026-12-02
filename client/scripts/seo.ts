@@ -25,7 +25,7 @@ const STATIC: Record<string, Page> = {
   },
   '/challenges': {
     title: `Challenges · ${SITE_NAME}`,
-    description: 'Interview-style Python problems in four tracks: debugging, performance, algorithms and system design. Each has a target time and an interview mode.',
+    description: 'Interview-style Python problems in debugging, performance and algorithms, each with a target time and an interview mode, plus a step-by-step system design walkthrough.',
   },
   '/interview': {
     title: `Practice interview · ${SITE_NAME}`,
