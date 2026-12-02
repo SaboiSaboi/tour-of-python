@@ -97,10 +97,27 @@ ${req.aboutMe.trim() || 'No notes.'}
   return { system, user }
 }
 
+// The ranges the prompt asks for. They are printed in the pasted schema only:
+// the API's structured output takes plain types, and replies are clamped
+// after parsing either way.
+const RANGES: Record<string, [number, number]> = { difficulty: [1, 3], minutes: [10, 45], bugs: [0, 10] }
+
+/**
+ * The answer format for the paste prompt. Zod prints every integer with the
+ * widest safe range (±9007199254740991), which is noise to a model, so the
+ * real ranges replace it.
+ */
+function pasteSchema() {
+  const schema = z.toJSONSchema(InterviewSchema) as unknown as { properties: { rounds: { items: { properties: Record<string, Record<string, unknown>> } } } }
+  const fields = schema.properties.rounds.items.properties
+  for (const [name, [minimum, maximum]] of Object.entries(RANGES)) fields[name] = { type: 'integer', minimum, maximum }
+  return schema
+}
+
 /** One prompt to paste into any AI chat, with the answer format spelled out. */
 export function buildPastePrompt(req: InterviewRequest): string {
   const { system, user } = buildPrompt(req)
-  const schema = JSON.stringify(z.toJSONSchema(InterviewSchema), null, 1)
+  const schema = JSON.stringify(pasteSchema(), null, 1)
   return `${system}\n\n${user}\n\nReply with one JSON object and nothing else. No Markdown fences, no comments. It must match this JSON Schema:\n${schema}\n`
 }
 
