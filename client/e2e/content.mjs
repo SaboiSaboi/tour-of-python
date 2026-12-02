@@ -1,7 +1,7 @@
 // Runs every lesson and challenge in the browser, with the same Pyodide
 // worker learners use. check_all.py proves the content on desktop Python;
 // this proves it in Pyodide, where threads, input() and some modules don't
-// exist and asyncio needs the worker's stack switching.
+// exist and asyncio.run() uses the runner's blocking event loop.
 //   node e2e/serve.mjs .output/public 8099 &
 //   node e2e/content.mjs http://localhost:8099
 import { chromium } from 'playwright-core'

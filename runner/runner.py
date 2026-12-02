@@ -77,6 +77,77 @@ def _prepare(workdir: str) -> None:
     os.chdir(workdir)
 
 
+class _SleepSelector:
+    """Stands in for a selector. Nothing here waits on files or sockets, so
+    waiting for the next timer is just sleeping until it's due."""
+
+    def select(self, timeout: float | None = None) -> list:
+        if timeout is None:
+            # Nothing is ready and no timer is set, so nothing can ever wake up.
+            raise RuntimeError("asyncio is waiting for something that will never happen, like a Future nothing sets or a Queue nothing fills.")
+        if timeout > 0:
+            time.sleep(timeout)
+        return []
+
+    def close(self) -> None:
+        pass
+
+
+def _blocking_loop():
+    """An event loop that blocks while it waits, by sleeping.
+
+    >>> import asyncio
+    >>> asyncio.run(asyncio.sleep(0, "done"), loop_factory=_blocking_loop)
+    'done'
+    """
+    import asyncio
+
+    class BlockingEventLoop(asyncio.BaseEventLoop):
+        blocking = True
+
+        def __init__(self) -> None:
+            super().__init__()
+            self._selector = _SleepSelector()
+
+        def _process_events(self, event_list: list) -> None:
+            pass
+
+        def _write_to_self(self) -> None:
+            pass
+
+    return BlockingEventLoop()
+
+
+def use_blocking_event_loop() -> None:
+    """Make asyncio.run() block until done, the same in every browser.
+
+    Pyodide's own loop needs WebAssembly stack switching to do that. Safari
+    and many phones lack it, and Safari versions that have it fail with
+    SuspendError. This loop sleeps until the next timer instead, which a
+    worker is allowed to do. The browser worker calls it once, before any
+    learner code runs.
+    """
+    import asyncio
+
+    original = asyncio.run
+
+    def run(main, *, debug=None, loop_factory=None):  # noqa: ANN001, ANN202  same signature as asyncio.run
+        # Pyodide marks its own loop as always running, and asyncio.run()
+        # refuses to start inside a running loop. Step aside for this run.
+        # Inside one of our own loops, let asyncio.run() raise as usual.
+        outer = asyncio.events._get_running_loop()
+        if getattr(outer, "blocking", False):
+            return original(main, debug=debug, loop_factory=loop_factory)
+        asyncio.events._set_running_loop(None)
+        try:
+            return original(main, debug=debug, loop_factory=loop_factory or _blocking_loop)
+        finally:
+            asyncio.events._set_running_loop(outer)
+
+    run.__doc__ = original.__doc__
+    asyncio.run = run
+
+
 def run_script(workdir: str, filename: str) -> str:
     """Run one file as a program. Returns JSON: {ok, output, error, hint}."""
     workdir = os.path.abspath(workdir)
