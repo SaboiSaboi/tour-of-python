@@ -8,6 +8,16 @@ import { statsPage } from './stats.js'
 const UPSERT = `INSERT INTO counts (day, kind, name, ref, device, n) VALUES (?, ?, ?, ?, ?, 1)
   ON CONFLICT (day, kind, name, ref, device) DO UPDATE SET n = n + 1`
 
+// Per-IP limits, using Cloudflare's rate limiting binding. The IP is only the
+// limiter's key; it is never stored.
+async function overLimit(limiter, key) {
+  if (!limiter) return false
+  const { success } = await limiter.limit({ key })
+  return !success
+}
+
+const clientIp = (request) => request.headers.get('CF-Connecting-IP') || 'unknown'
+
 async function collect(request, env) {
   const origin = request.headers.get('Origin') || ''
   if (!allowedOrigin(origin, env.ALLOWED_ORIGINS || '')) return new Response(null, { status: 403 })
@@ -18,6 +28,7 @@ async function collect(request, env) {
   // Always 204, so a dropped count looks the same as a saved one.
   const done = new Response(null, { status: 204, headers: cors })
   if (isBot(request.headers.get('User-Agent'))) return done
+  if (await overLimit(env.COUNT_LIMIT, clientIp(request))) return done
   const body = await request.text()
   if (body.length > MAX_BODY) return done
   const row = parseCount(body)
@@ -47,6 +58,8 @@ async function authorized(request, env) {
 }
 
 async function stats(request, env) {
+  // Slow down password guessing: a few tries a minute per IP.
+  if (await overLimit(env.STATS_LIMIT, clientIp(request))) return new Response('Too many tries. Wait a minute.', { status: 429 })
   if (!(await authorized(request, env))) {
     return new Response('Password required.', { status: 401, headers: { 'WWW-Authenticate': 'Basic realm="Tour of Python stats"' } })
   }

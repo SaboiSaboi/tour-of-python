@@ -6,7 +6,7 @@
     "content": "node scripts/build-content.mjs",
     "dev": "npm run content && nuxt dev",
     "build": "npm run content && nuxt build",
-    "generate": "npm run content && nuxt generate",
+    "generate": "npm run content && nuxt generate && node scripts/csp.mjs",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "e2e": "node e2e/smoke.mjs",

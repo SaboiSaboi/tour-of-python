@@ -19,7 +19,7 @@ async function copyLink() {
 }
 
 function download() {
-  const slug = props.challenge.id.split('/').pop() || 'challenge'
+  const slug = slugify(props.challenge.id.split('/').pop() || '')
   track('zip-downloaded')
   downloadBytes(challengeZip(props.challenge), `${slug}.zip`)
 }

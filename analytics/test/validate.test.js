@@ -9,6 +9,8 @@ test('accepts the three kinds the site sends', () => {
   assert.deepEqual(ok({ k: 'visit', n: '/', r: 'https://News.Example.com', d: 'mobile' }), { kind: 'visit', name: '/', ref: 'https://news.example.com', device: 'mobile' })
   assert.deepEqual(ok({ k: 'page', n: '/mine/*' }), { kind: 'page', name: '/mine/*', ref: '', device: '' })
   assert.deepEqual(ok({ k: 'event', n: 'lesson-solved/01-welcome/01-hello' }), { kind: 'event', name: 'lesson-solved/01-welcome/01-hello', ref: '', device: '' })
+  for (const n of ['python-ready/under-5s', 'hint-shown/debugging/off-by-one/2', 'interview-started/3', 'share-copied']) assert.ok(ok({ k: 'event', n }), n)
+  for (const n of ['/', '/tour/01-welcome/01-hello', '/challenges/debugging/off-by-one', '/mine/*']) assert.ok(ok({ k: 'page', n }), n)
 })
 
 test('drops anything else', () => {
@@ -26,6 +28,12 @@ test('drops anything else', () => {
     JSON.stringify({ k: 'visit', n: '/', r: 'https://a.com/path?q=secret' }),
     JSON.stringify({ k: 'visit', n: '/', d: 'fridge' }),
     JSON.stringify({ k: 'event', n: 42 }),
+    JSON.stringify({ k: 'event', n: 'made-up-event' }),
+    JSON.stringify({ k: 'event', n: 'lesson-solved/<b>' }),
+    JSON.stringify({ k: 'event', n: 'lesson-solved/a/b/c/d/e' }),
+    JSON.stringify({ k: 'page', n: '/Tour' }),
+    JSON.stringify({ k: 'page', n: '/a/b/c/d' }),
+    JSON.stringify({ k: 'page', n: '/../etc' }),
   ]) {
     assert.equal(parseCount(body), null, body)
   }

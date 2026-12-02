@@ -3,7 +3,7 @@
 // untrusted, so they are validated before use and their Markdown is sanitized
 // when rendered (see renderMarkdown).
 
-import { deflateSync, inflateSync, strFromU8, strToU8, zipSync } from 'fflate'
+import { Inflate, deflateSync, strFromU8, strToU8, zipSync } from 'fflate'
 import { z } from 'zod'
 import type { Challenge, Files, RunOutcome } from './types'
 
@@ -62,8 +62,33 @@ export function encodeShare(challenge: Challenge): string {
   return toBase64Url(deflateSync(strToU8(JSON.stringify(challenge)), { level: 9 }))
 }
 
+// A share link is at most a few hundred KB of challenge. Stop inflating past
+// this, so a tiny crafted link can't expand to gigabytes and crash the tab.
+const MAX_SHARE_BYTES = 2_000_000
+
+function inflateLimited(input: Uint8Array, max: number): Uint8Array {
+  const chunks: Uint8Array[] = []
+  let size = 0
+  const inflater = new Inflate((chunk) => {
+    size += chunk.length
+    if (size > max) throw new Error('This challenge is too big to open.')
+    chunks.push(chunk)
+  })
+  // Small pieces bound each step's output (deflate expands at most ~1000x).
+  for (let i = 0; i < input.length; i += 1024) inflater.push(input.subarray(i, i + 1024), i + 1024 >= input.length)
+  if (!input.length) inflater.push(input, true)
+  const out = new Uint8Array(size)
+  let at = 0
+  for (const c of chunks) {
+    out.set(c, at)
+    at += c.length
+  }
+  return out
+}
+
 export function decodeShare(code: string): Challenge {
-  const json = JSON.parse(strFromU8(inflateSync(fromBase64Url(code))))
+  if (code.length > 1_000_000) throw new Error('This link is too long.')
+  const json = JSON.parse(strFromU8(inflateLimited(fromBase64Url(code), MAX_SHARE_BYTES)))
   return ChallengeSchema.parse(json) as Challenge
 }
 
@@ -74,7 +99,8 @@ export function shareUrl(challenge: Challenge): string {
 
 /** The repo folder layout for a challenge, ready to unzip into content/challenges/<track>/. */
 export function challengeZip(challenge: Challenge): Uint8Array {
-  const slug = challenge.id.split('/').pop() || 'my-challenge'
+  // The id comes from untrusted input, so never use it as a path as-is.
+  const slug = slugify(challenge.id.split('/').pop() || '')
   const { meta } = challenge
   const metaJson = {
     title: meta.title,
