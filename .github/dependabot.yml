@@ -42,3 +42,9 @@ updates:
     directory: /client
     schedule:
       interval: weekly
+    # Only even-numbered Node releases become LTS. Odd ones (25, 27, ...)
+    # get about six months of fixes, so skip them. When moving to a new LTS,
+    # change .nvmrc and both Dockerfiles together.
+    ignore:
+      - dependency-name: node
+        versions: ["25.x", "27.x", "29.x", "31.x"]
