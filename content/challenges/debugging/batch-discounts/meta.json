@@ -1,0 +1,15 @@
+{
+  "title": "Invoice totals for bulk reagent orders",
+  "difficulty": 2,
+  "minutes": 10,
+  "bugs": 3,
+  "concepts": [
+    "boundary conditions",
+    "percentage discounts",
+    "mutable default arguments"
+  ],
+  "files": [
+    "batch_discounts.py"
+  ],
+  "test": "test_batch_discounts.py"
+}
