@@ -31,9 +31,6 @@ const STATIC: Record<string, Page> = {
     title: `About · ${SITE_NAME}`,
     description: 'Why Tour of Python exists, what is in it, and how it runs Python in your browser. Free and open source.',
   },
-  '/create': { title: `Build a challenge · ${SITE_NAME}`, description: 'Write your own Python challenge with tests, and share it as a link.' },
-  '/mine': { title: `My challenges · ${SITE_NAME}`, description: 'Challenges you built or saved in this browser.', noindex: true },
-  '/play': { title: `Shared challenge · ${SITE_NAME}`, description: 'A Python challenge someone shared with you.', noindex: true },
 }
 
 // Repo content is reviewed, but this HTML ships without DOMPurify, so raw HTML

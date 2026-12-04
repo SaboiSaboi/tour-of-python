@@ -34,8 +34,8 @@ Every lesson runs real Python in your browser. Exercises check your answer:
 - **Your code runs in your browser.** Python runs in
   [Pyodide](https://pyodide.org) inside a Web Worker. There is no server that
   runs your code, and you can stop an endless loop with the Stop button.
-- **Written by the community.** Anyone can write a challenge, in the app or by
-  hand, and send it as a pull request.
+- **Written by the community.** Anyone can write a lesson or a challenge and
+  send it as a pull request.
 - **Practice for the real interview.** Debugging and performance rounds are
   common in interviews and rare on practice sites. Here they are first-class.
 
@@ -53,16 +53,6 @@ Some lessons end in a small exercise with a **Check** button.
 | Algorithms | A problem and an empty function | Tests, including a speed test. You must write your approach and complexity before the solution unlocks |
 
 Every challenge has a target time.
-
-**Challenge Builder** (`/create`). Write a debugging, performance or
-algorithms challenge in the browser. It checks that the starter fails and the
-solution passes, using the same runner as the site. Then you can play it, share
-it as a link, or download a zip to submit as a pull request. A share link holds
-the whole challenge, compressed into the URL fragment (the part after `#`), which
-browsers don't send to the server when they load the page.
-
-**My challenges.** Challenges you built or opened from a link are kept in your
-browser.
 
 ## Quick start
 
@@ -94,12 +84,11 @@ hosted anywhere. The live site is deployed to GitHub Pages on every push to
 
 ## Contributing
 
-New challenges are the most useful thing you can add. Read
+New lessons and challenges are the most useful things you can add. Read
 [CONTRIBUTING.md](CONTRIBUTING.md) for how to write one, how to check it, and
 the content style. In short:
 
-1. Write it in the Challenge Builder, or make a folder under
-   `content/challenges/<track>/` by hand.
+1. Make a folder under `content/challenges/<track>/`.
 2. Check that the starter fails and the solution passes:
 
    ```sh

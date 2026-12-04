@@ -9,23 +9,17 @@ const mod = ref('Ctrl')
 
 // The bar has one layout on every page, full width with the same padding, so
 // the logo, nav and search don't shift as you move between pages.
-const route = useRoute()
 onMounted(() => (mod.value = modKey()))
 
-// The two things the site offers lead. Your own saved work and About sit
-// on the right with the tools; on phones all four share the nav row.
+// The two things the site offers lead. About sits on the right with the
+// tools; on phones all three share the nav row.
 const links = [
   { to: '/tour', label: 'Tour' },
   { to: '/challenges', label: 'Challenges' },
 ]
-const secondary = [
-  { to: '/mine', label: 'My challenges' },
-  { to: '/about', label: 'About' },
-]
+const secondary = [{ to: '/about', label: 'About' }]
 const navLink =
   'relative flex h-10 shrink-0 items-center px-2.5 text-[13px] whitespace-nowrap text-muted no-underline transition-colors hover:text-ink md:h-12 [&.router-link-active]:text-ink [&.router-link-active]:after:absolute [&.router-link-active]:after:inset-x-2 [&.router-link-active]:after:bottom-0 [&.router-link-active]:after:h-0.5 [&.router-link-active]:after:rounded-full [&.router-link-active]:after:bg-accent'
-// The builder lives under My challenges, so show that tab as current there too.
-const activeFor = (to: string) => ({ 'router-link-active': to === '/mine' && route.path.startsWith('/create') })
 </script>
 
 <template>
@@ -45,8 +39,8 @@ const activeFor = (to: string) => ({ 'router-link-active': to === '/mine' && rou
 
       <nav class="order-last -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto border-t border-line px-2 md:order-none md:mx-0 md:w-auto md:border-0 md:px-0" aria-label="Main">
         <NuxtLink v-for="l in links" :key="l.to" :to="l.to" :class="navLink">{{ l.label }}</NuxtLink>
-        <!-- On phones, your own work and About join the main row. -->
-        <NuxtLink v-for="l in secondary" :key="l.to" :to="l.to" :class="[navLink, activeFor(l.to), 'md:hidden']">{{ l.label }}</NuxtLink>
+        <!-- On phones, About joins the main row. -->
+        <NuxtLink v-for="l in secondary" :key="l.to" :to="l.to" :class="[navLink, 'md:hidden']">{{ l.label }}</NuxtLink>
       </nav>
 
       <div class="ml-auto flex h-12 items-center gap-1.5 md:gap-2">
@@ -59,8 +53,8 @@ const activeFor = (to: string) => ({ 'router-link-active': to === '/mine' && rou
           <span class="hidden truncate lg:inline">Search…</span>
           <span class="kbd ml-auto hidden whitespace-nowrap sm:inline-flex">{{ mod }} K</span>
         </button>
-        <nav class="hidden items-center md:flex" aria-label="Yours">
-          <NuxtLink v-for="l in secondary" :key="l.to" :to="l.to" :class="[navLink, activeFor(l.to)]">{{ l.label }}</NuxtLink>
+        <nav class="hidden items-center md:flex" aria-label="More">
+          <NuxtLink v-for="l in secondary" :key="l.to" :to="l.to" :class="navLink">{{ l.label }}</NuxtLink>
         </nav>
         <button class="btn btn-quiet h-8 px-2 md:h-7 md:px-1.5" :title="`Theme: ${choice}`" :aria-label="`Theme: ${choice}. Change theme`" @click="nextTheme">
           <AppIcon :name="themeIcon" />

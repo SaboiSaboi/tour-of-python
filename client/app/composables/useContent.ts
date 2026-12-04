@@ -30,8 +30,8 @@ const SANITIZE = {
   FORBID_ATTR: ['style', 'id', 'name', 'class'],
 }
 
-/** Markdown to safe HTML. Shared links and AI output are untrusted, so every
- * render goes through DOMPurify, including our own content. */
+/** Markdown to safe HTML. Every render goes through DOMPurify, including our
+ * own content, so a bad pull request can't put a script on the page. */
 export function renderMarkdown(md: string): string {
   const html = DOMPurify.sanitize(marked.parse(md, { async: false }) as string, SANITIZE)
   // Site links in content are written from the root ("/challenges"). Prefix

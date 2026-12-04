@@ -10,11 +10,11 @@ const lessons = index.tour.reduce((n, c) => n + c.lessons.length, 0)
 const faqs = [
   {
     q: 'Do I need an account?',
-    a: "No. Your progress, drafts and the challenges you make are saved in this browser. That also means they don't follow you to another browser or device.",
+    a: "No. Your progress and drafts are saved in this browser. That also means they don't follow you to another browser or device.",
   },
   {
     q: 'Does my code get uploaded anywhere?',
-    a: "No. Your code runs in your browser, and there's no server that runs it. Things leave your browser only when you choose to send them, like a challenge link you share.",
+    a: "No. Your code runs in your browser, and there's no server that runs it.",
   },
   {
     q: 'Do you track me?',
@@ -68,10 +68,6 @@ useHead({ title: 'About · Tour of Python' })
             Interview-style problems for after the tour: fix the bugs, speed up slow code, or solve an algorithm question. Each has
             a target time.
           </p>
-        </li>
-        <li>
-          <NuxtLink to="/create" class="font-semibold">The challenge builder</NuxtLink>
-          <p class="text-muted">Write your own challenge. Share it as a link, or send it to the project so everyone can use it.</p>
         </li>
       </ul>
 

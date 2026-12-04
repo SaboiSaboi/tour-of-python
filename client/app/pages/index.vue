@@ -1,7 +1,6 @@
 <script setup lang="ts">
 const index = await loadIndex()
 const { isDone } = useProgress()
-const { list: mine } = useMyChallenges()
 const repoUrl = useRuntimeConfig().public.repoUrl
 
 const lessons = index.tour.flatMap((c) => c.lessons)
@@ -98,14 +97,7 @@ const previewLesson = '10-patterns/04-two-sum'
       </ul>
     </section>
 
-    <section class="mt-12 grid gap-8 sm:grid-cols-2">
-      <div>
-        <h2 class="font-semibold">Write a challenge</h2>
-        <p class="mt-1 text-sm text-muted">
-          Write your own. It checks that the broken code fails and your fix passes. Share it as a link, or add it to the repo.
-        </p>
-        <NuxtLink to="/create" class="mt-2 inline-flex items-center gap-1 text-sm">Open the builder <AppIcon name="arrow-right" :size="14" /></NuxtLink>
-      </div>
+    <section class="mt-12">
       <div>
         <h2 class="font-semibold">Help build it</h2>
         <p class="mt-1 text-sm text-muted">Fix a typo, add a lesson or a challenge, or fork it for your team. Code is MIT, lessons are CC BY.</p>
@@ -115,10 +107,6 @@ const previewLesson = '10-patterns/04-two-sum'
       </div>
     </section>
 
-    <p v-if="mine.length" class="mt-10 text-sm text-muted">
-      You have {{ mine.length }} challenge{{ mine.length === 1 ? '' : 's' }} of your own.
-      <NuxtLink to="/mine">Open them</NuxtLink>.
-    </p>
   </div>
   <SiteFooter />
 </template>

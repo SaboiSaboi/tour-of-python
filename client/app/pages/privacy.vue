@@ -27,9 +27,8 @@ useHead({ title: 'Privacy · Tour of Python' })
       <h2>Saved in your browser</h2>
       <div class="prose">
         <p>
-          Your progress, drafts, the challenges you make and your light or dark choice are saved in this browser. We can't see any
-          of it. To remove it
-          all, clear this site's data in your browser settings.
+          Your progress, drafts and your light or dark choice are saved in this browser. We can't see any of it. To remove it all,
+          clear this site's data in your browser settings.
         </p>
       </div>
 
@@ -42,7 +41,7 @@ useHead({ title: 'Privacy · Tour of Python' })
             a visit starts, with the site you came from, the kind of device (phone, tablet or computer), and whether this browser has
             been here before, worked out from what it already saved
           </li>
-          <li>an action, like solving a lesson, showing a hint or copying a challenge link</li>
+          <li>an action, like solving a lesson, showing a hint or a solution</li>
           <li>Python loads, with how long it took in ranges, or fails to load, or a run times out</li>
           <li>an error on one of our pages, counted by area of the site, without the error text</li>
           <li>a visit ends, with roughly how many pages you saw and how long you stayed, in ranges like 1 to 5 minutes</li>
@@ -52,7 +51,7 @@ useHead({ title: 'Privacy · Tour of Python' })
           for the last minute. Those per-minute counts are deleted within about 15 minutes. Daily totals are kept about 13 months.
         </p>
         <p>
-          The counts don't include your code, answers, anything you type, or what's in a challenge link. There's no cookie and no ID,
+          The counts don't include your code, answers, or anything you type. There's no cookie and no ID,
           so a count can't be linked to you or to your other visits. That also means there's nothing we could look up, export or
           delete for one person.
         </p>
@@ -61,14 +60,6 @@ useHead({ title: 'Privacy · Tour of Python' })
           can send and to skip bots, and we don't store them.
         </p>
         <p>If your browser sends Do Not Track or Global Privacy Control, nothing is counted and no "still here" signal is sent.</p>
-      </div>
-
-      <h2>What you choose to send</h2>
-      <div class="prose">
-        <p>
-          A challenge link holds the whole challenge, code included, in the part of the address after <code>#</code>. Browsers don't
-          send that part to the server. Anyone you give the link to can open the challenge.
-        </p>
       </div>
 
       <h2>Hosting</h2>

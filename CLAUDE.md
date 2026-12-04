@@ -15,15 +15,16 @@ full layout.
   single copy of `@codemirror/state` and `@codemirror/view`.
 - Styling is Tailwind CSS 4 via `@tailwindcss/vite`. Design tokens (colors,
   fonts) are CSS variables, so light and dark mode switch in one place.
-- All Markdown is sanitized with DOMPurify before it is rendered. Share links
-  and AI output are untrusted, so never use raw `v-html` on unsanitized text.
+- All Markdown is sanitized with DOMPurify before it is rendered, our own
+  content included, so never use raw `v-html` on unsanitized text.
   The sanitizer also strips images, forms, `style`, `class` and `id`, so
   content can't rely on them.
 - Built pages carry a Content-Security-Policy `<meta>` (`client/scripts/csp.mjs`,
   run by `npm run generate`). A new external origin (a CDN, an API) must be
   added there, or the browser blocks it. Re-run the smoke test after.
 - Practice interviews (an AI writing rounds from a job description), interview
-  mode and the system design walkthrough were removed in December 2026: almost
+  mode, the system design walkthrough, the challenge builder, My challenges
+  and share links were removed in December 2026: almost
   nobody used them. Don't bring back features that pull away from the tour
   without usage data that shows people want them.
 - Async code runs because the runner gives `asyncio.run()` an event loop that
@@ -34,8 +35,7 @@ full layout.
 - Usage counts go to our own Cloudflare Worker + D1 (`analytics/`), not a
   third-party service. It stores daily totals, plus per-minute open-tab
   counts for "Online now" that a cron deletes after 10 minutes. Never send
-  code, answers, AI replies, keys, share-link contents or learners' own
-  challenge titles, and never add cookies or a per-person ID. Keep
+  code, answers or anything a learner types, and never add cookies or a per-person ID. Keep
   `client/app/pages/privacy.vue` in step with what is counted.
 - Open source: code is MIT (`LICENSE`), including `.py` files under
   `content/`. Writing under `content/` (`.md`, `.json`) is CC BY 4.0

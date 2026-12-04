@@ -8,8 +8,7 @@ By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Ways to help
 
-- **Write a challenge.** Use the Challenge Builder in the app, or write the
-  files by hand. See below.
+- **Write a challenge.** Write the files by hand. See below.
 - **Fix or improve a lesson.** Typos, clearer wording, better examples.
 - **Report a bug** or **suggest a challenge** with an
   [issue](https://github.com/SaboiSaboi/tour-of-python/issues/new/choose).
@@ -39,19 +38,6 @@ make help          # every target
 `npm run content` (or `make content`) and reload the page.
 
 ## Adding a challenge
-
-### The easy way: the Challenge Builder
-
-Open `/create` in the app. Pick a track (debugging, performance or
-algorithms), then write the ticket, starter code, tests and solution. The
-builder runs them in your browser with the same runner the site uses. It checks
-that the starter fails and the solution passes.
-
-When both checks are green, download the zip. Unzip it into
-`content/challenges/<track>/`, so you get `content/challenges/<track>/<slug>/`.
-Then run the checks below and open a pull request.
-
-### By hand
 
 ```
 content/challenges/<track>/<slug>/
@@ -121,8 +107,7 @@ CI runs `check_all.py` on every pull request.
 - The client is Nuxt 4 with `ssr: false`, Tailwind CSS 4 and CodeMirror 6.
 - All Python runs in the browser via Pyodide in a Web Worker. Never add a server
   that runs learners' code.
-- Markdown from share links and AI output is untrusted. Always render Markdown
-  through the sanitizing helper, never with raw `v-html` on unsanitized text.
+- Always render Markdown through the sanitizing helper, never with raw `v-html` on unsanitized text.
 - Dependency versions are pinned on purpose. CodeMirror packages must stay on a
   single copy of `@codemirror/state` and `@codemirror/view`.
 - Typecheck must stay clean: `cd client && npx nuxi typecheck` (or
