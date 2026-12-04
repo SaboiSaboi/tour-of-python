@@ -16,8 +16,6 @@ export interface Lesson {
   solution: Files
 }
 
-export interface WorksheetSection { id: string; title: string; prompt: string }
-
 export interface Challenge {
   id: string
   track: string
@@ -30,8 +28,6 @@ export interface Challenge {
     files?: string[]
     test?: string
     explain?: string
-    worksheet?: WorksheetSection[]
-    checklist?: string[]
   }
   ticket: string
   files: Files
@@ -40,7 +36,6 @@ export interface Challenge {
   hints: string[]
   solution: Files
   why: string
-  reference: string
 }
 
 export interface TestResult { name: string; passed: boolean; output: string; error: string; hint: string; seconds: number }

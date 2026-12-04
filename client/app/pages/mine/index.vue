@@ -11,19 +11,18 @@ useHead({ title: 'My challenges · Tour of Python' })
       <div>
         <h1 class="text-3xl font-bold tracking-tight">My challenges</h1>
         <p class="mt-2 max-w-[62ch] text-muted">
-          Challenges you built, opened from a link, or got in a practice interview. They live in this browser only. Share one as a link, or
+          Challenges you built or opened from a link. They live in this browser only. Share one as a link, or
           download it to send to the repo.
         </p>
       </div>
       <div class="flex gap-2">
         <NuxtLink to="/create" class="btn btn-primary"><AppIcon name="plus" :size="14" /> Build one</NuxtLink>
-        <NuxtLink to="/interview" class="btn">Practice interview</NuxtLink>
       </div>
     </div>
 
     <div v-if="!list.length" class="mt-10 rounded-xl border border-dashed border-line px-6 py-10 text-center">
       <p class="font-semibold">Nothing here yet.</p>
-      <p class="mt-1 text-sm text-muted">Build a challenge, or paste a job description into a practice interview to get rounds made for you.</p>
+      <p class="mt-1 text-sm text-muted">Build a challenge, or open one someone shared with you.</p>
     </div>
 
     <ul v-else class="mt-8 grid gap-2">

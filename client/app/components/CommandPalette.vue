@@ -25,7 +25,6 @@ const items = computed<Item[]>(() => {
     { id: 'p:home', group: 'Go to', title: 'Home', hint: '/', run: go('/') },
     { id: 'p:tour', group: 'Go to', title: 'The tour', hint: '/tour', run: go('/tour') },
     { id: 'p:challenges', group: 'Go to', title: 'Challenges', hint: '/challenges', run: go('/challenges') },
-    { id: 'p:interview', group: 'Go to', title: 'Practice interview', hint: '/interview', run: go('/interview') },
     { id: 'p:create', group: 'Go to', title: 'Build a challenge', hint: '/create', run: go('/create') },
     { id: 'p:mine', group: 'Go to', title: 'My challenges', hint: '/mine', run: go('/mine') },
     { id: 'p:about', group: 'Go to', title: 'About', hint: '/about', run: go('/about') },

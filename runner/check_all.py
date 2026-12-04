@@ -10,8 +10,6 @@ Run from anywhere:
   because some lessons crash on purpose (reading tracebacks).
 - Challenges (debugging, performance, algorithms): the starter must fail and
   the solution must pass.
-- Design challenges: meta.json must have a worksheet and a checklist, and
-  reference.md must exist.
 
 Exits 1 if anything is wrong.
 """
@@ -112,28 +110,6 @@ def check_script(folder: Path, name: str) -> Result:
     return Result(name, "script", True, f"note: crashes ({last_line(report.get('error', ''))}), fine if on purpose")
 
 
-def check_design(folder: Path, name: str) -> Result:
-    """Design challenges have no code. Check the files the app needs.
-
-    >>> check_design(CONTENT / "challenges" / "design" / "link-shortener", "x").ok
-    True
-    """
-    problems = []
-    meta_path = folder / "meta.json"
-    meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
-    if not meta:
-        problems.append("no meta.json")
-    if not meta.get("worksheet"):
-        problems.append("meta.json has no worksheet")
-    if not meta.get("checklist"):
-        problems.append("meta.json has no checklist")
-    if not (folder / "reference.md").exists():
-        problems.append("no reference.md")
-    if not (folder / "TICKET.md").exists():
-        problems.append("no TICKET.md")
-    return Result(name, "design", not problems, "; ".join(problems) or "worksheet, checklist, reference")
-
-
 def subfolders(path: Path) -> list[Path]:
     """Sorted child folders, skipping solution/ and __pycache__.
 
@@ -162,10 +138,7 @@ def check_all() -> list[Result]:
     for track in subfolders(CONTENT / "challenges"):
         for challenge in subfolders(track):
             name = f"challenges/{track.name}/{challenge.name}"
-            if track.name == "design":
-                results.append(check_design(challenge, name))
-            else:
-                results.append(check_exercise(challenge, name, track.name))
+            results.append(check_exercise(challenge, name, track.name))
     return results
 
 

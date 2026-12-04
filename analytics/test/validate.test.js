@@ -16,7 +16,7 @@ test('accepts the three kinds the site sends', () => {
   assert.deepEqual(ok({ k: 'visit', n: '/tour', r: 'self', d: 'mobile' }), { kind: 'visit', name: '/tour', ref: 'self', device: 'mobile' })
   assert.deepEqual(ok({ k: 'page', n: '/mine/*' }), { kind: 'page', name: '/mine/*', ref: '', device: '' })
   assert.deepEqual(ok({ k: 'event', n: 'lesson-solved/01-welcome/01-hello' }), { kind: 'event', name: 'lesson-solved/01-welcome/01-hello', ref: '', device: '' })
-  for (const n of ['python-ready/under-5s', 'hint-shown/debugging/off-by-one/2', 'interview-started/3', 'share-copied', 'visitor/returning', 'visit-pages/11-plus', 'visit-time/1-5m', 'visit-end/2-3/1-5m', 'visit-end/11-plus/over-30m', 'check-failed/02-basics/06-palindromes', 'page-error/tour', 'python-failed/network', 'python-retried/ready']) assert.ok(ok({ k: 'event', n }), n)
+  for (const n of ['python-ready/under-5s', 'hint-shown/debugging/off-by-one/2', 'share-copied', 'visitor/returning', 'visit-pages/11-plus', 'visit-time/1-5m', 'visit-end/2-3/1-5m', 'visit-end/11-plus/over-30m', 'check-failed/02-basics/06-palindromes', 'page-error/tour', 'python-failed/network', 'python-retried/ready']) assert.ok(ok({ k: 'event', n }), n)
   for (const n of ['/', '/tour/01-welcome/01-hello', '/challenges/debugging/off-by-one', '/mine/*']) assert.ok(ok({ k: 'page', n }), n)
 })
 
@@ -176,13 +176,11 @@ test('health turns red only above its rate', () => {
   assert.match(bad, /title="Page errors: above 1%"/)
 })
 
-test('interview steps get their own card, not Features', () => {
+test('removed interview events stay out of Features', () => {
   const e = (name, n) => ({ day: '2026-12-02', kind: 'event', name, ref: '', device: '', n })
-  const html = page([e('interview-prompt-copied', 5), e('interview-generated/paste', 3), e('interview-started/3', 2), e('share-copied', 1)], 7, '2026-12-02')
-  assert.match(html, /Prompt copied<\/span>.*?<span class="bval">5</)
-  assert.match(html, /Reply pasted back<\/span>.*?<span class="bval">3</)
-  assert.match(html, /Interview started<\/span>.*?<span class="bval">2</)
+  const html = page([e('interview-prompt-copied', 5), e('share-copied', 1)], 7, '2026-12-02')
   const features = html.slice(html.indexOf('<h3>Features'))
+  assert.ok(!html.includes('Interview practice'))
   assert.ok(!features.includes('interview') && features.includes('share-copied'))
 })
 

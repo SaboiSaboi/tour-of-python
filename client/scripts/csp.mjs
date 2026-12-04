@@ -34,7 +34,7 @@ const INLINE = /<script(?![^>]*\ssrc=)(?![^>]*type="application\/(?:ld\+)?json")
 
 function policy(html) {
   const hashes = [...html.matchAll(INLINE)].map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`)
-  const connect = ["'self'", PYODIDE, 'https://api.anthropic.com', originOf(process.env.NUXT_PUBLIC_ANALYTICS_URL)].filter(Boolean)
+  const connect = ["'self'", PYODIDE, originOf(process.env.NUXT_PUBLIC_ANALYTICS_URL)].filter(Boolean)
   return [
     "default-src 'self'",
     `script-src 'self' ${[...new Set(hashes)].join(' ')}`,

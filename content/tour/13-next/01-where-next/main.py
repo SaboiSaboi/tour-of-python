@@ -11,8 +11,7 @@ def checklist(done: set[str], steps: list[str]) -> str:
 steps = [
     "finish the tour",
     "solve one challenge in each track",
-    "do a challenge in interview mode",
-    "take a practice interview for a job you want",
+    "beat a challenge's target time without hints",
     "build and share a challenge",
     "read the Python tutorial at docs.python.org",
 ]

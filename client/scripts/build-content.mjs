@@ -12,7 +12,6 @@ const TRACKS = [
   { id: 'debugging', title: 'Debugging', blurb: 'The tests are right, but the code has bugs. Find them and fix them without changing anything else.' },
   { id: 'performance', title: 'Performance', blurb: 'The code gives the right answer, but too slowly. Find what makes it slow and fix it.' },
   { id: 'algorithms', title: 'Algorithms', blurb: 'Solve a classic interview problem from an empty function, then explain how fast your answer runs.' },
-  { id: 'design', title: 'System design', blurb: 'Learn how to answer a design question, step by step, through a worked example.' },
 ]
 
 const read = (p) => readFileSync(p, 'utf8')
@@ -62,7 +61,7 @@ for (const chapter of dirs(join(contentDir, 'tour'))) {
   tour.push({ id: chapter, title, lessons })
 }
 
-// Challenges: content/challenges/<track>/<slug>/{meta.json, TICKET.md, *.py, hints.json, solution/, reference.md}
+// Challenges: content/challenges/<track>/<slug>/{meta.json, TICKET.md, *.py, hints.json, solution/}
 const challenges = []
 for (const track of TRACKS) {
   const trackDir = join(contentDir, 'challenges', track.id)
@@ -72,7 +71,6 @@ for (const track of TRACKS) {
     const meta = readJson(join(dir, 'meta.json'), {})
     const editable = meta.files || []
     const tests = meta.test ? [meta.test] : []
-    const optional = (name) => (existsSync(join(dir, name)) ? read(join(dir, name)) : '')
     const item = {
       id: `${track.id}/${slug}`,
       track: track.id,
@@ -85,7 +83,6 @@ for (const track of TRACKS) {
       hints: readJson(join(dir, 'hints.json'), []),
       solution: filesFrom(join(dir, 'solution'), pyFiles(join(dir, 'solution'))),
       why: existsSync(join(dir, 'solution', 'WHY.md')) ? read(join(dir, 'solution', 'WHY.md')) : '',
-      reference: optional('reference.md'),
     }
     write(`challenges/${track.id}/${slug}.json`, item)
     items.push({

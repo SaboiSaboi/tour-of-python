@@ -16,7 +16,7 @@ const previewLesson = '10-patterns/04-two-sum'
     <section class="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-14">
       <div class="min-w-0">
         <h1 class="text-4xl font-bold tracking-tight sm:text-6xl">Tour of Python</h1>
-        <p class="mt-2 text-xl font-semibold tracking-tight text-balance sm:text-2xl">Practise Python for real interviews.</p>
+        <p class="mt-2 text-xl font-semibold tracking-tight text-balance sm:text-2xl">Learn Python by running it, one idea at a time.</p>
         <p class="mt-4 max-w-[54ch] text-lg text-pretty text-muted">
           Each page teaches one idea, with code you can run and change. It works like
           <a href="https://go.dev/tour/" target="_blank" rel="noopener" class="text-muted underline decoration-line underline-offset-4 hover:text-ink">A Tour of Go</a>,
@@ -38,7 +38,6 @@ const previewLesson = '10-patterns/04-two-sum'
           <NuxtLink v-if="firstUndone" :to="`/tour/${firstUndone.id}`" class="btn btn-primary px-4 py-2 text-base">
             {{ lessonsDone ? 'Continue the tour' : 'Start the tour' }} <AppIcon name="arrow-right" />
           </NuxtLink>
-          <NuxtLink to="/interview" class="btn px-4 py-2 text-base">Practise for a specific job</NuxtLink>
         </div>
       </div>
 

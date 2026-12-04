@@ -17,7 +17,7 @@ useHead({ title: 'The tour · Tour of Python' })
       <div class="max-w-2xl">
         <h1 class="text-3xl font-bold tracking-tight">The tour</h1>
         <p class="mt-2 text-muted">
-          A brush-up of the Python that interviews test, one short page at a time. Every page has code you can run and change.
+          Python one short page at a time, from your first print() to how fast your code runs. Every page has code you can run and change.
           {{ lessons.length }} pages, {{ exercises }} of them exercises with tests.
         </p>
       </div>

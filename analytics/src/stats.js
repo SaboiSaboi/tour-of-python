@@ -241,14 +241,7 @@ export function statsPage(rows, days, today = new Date().toISOString().slice(0, 
 
   const ready = total(ev('python-ready'))
   const failed = total(ev('python-failed'))
-  const interviewSteps = [
-    ['interview-mode', 'Practice mode'],
-    ['interview-prompt-copied', 'Prompt copied'],
-    ['interview-generated/paste', 'Reply pasted back'],
-    ['interview-generated/own-key', 'Own key used'],
-    ['interview-started', 'Interview started'],
-  ].map(([key, name]) => [name, total(events.filter((e) => (key.includes('/') ? e.name === key : e.event === key)))])
-  const interviewUsed = interviewSteps.some(([, n]) => n > 0)
+  // Interview events are from a feature that was removed; older rows stay out of Features.
   const special = new Set(['interview-mode', 'interview-prompt-copied', 'interview-generated', 'interview-started', 'python-ready', 'python-failed', 'python-retried', 'run-timeout', 'lesson-solved', 'challenge-solved', 'hint-shown', 'solution-shown', 'visitor', 'visit-end', 'visit-pages', 'visit-time', 'check-failed', 'page-error'])
   const features = events.filter((e) => !special.has(e.event))
 
@@ -424,7 +417,6 @@ ${section('Python load time', '', bars(byOrder(sum(ev('python-ready'), (r) => r.
 ${failed ? section('Why Python failed', 'From the error, roughly; the error text is not sent. Failures before this was added show as Unknown.', bars(byCount(sum(ev('python-failed'), (r) => r.detail || 'unknown')), { fmtName: (k) => esc(k === 'unknown' ? 'Unknown' : label(k)) })) : ''}
 ${ev('python-retried').length ? section('Try again after a failure', 'What happened when someone pressed Try again.', bars(byOrder(sum(ev('python-retried'), (r) => r.detail)), { fmtName: (k) => esc(label(k)) })) : ''}
 ${ev('page-error').length ? section('Page errors by area', 'Script errors on our pages. No error text is sent.', bars(byCount(sum(ev('page-error'), (r) => r.detail)), { mono: true })) : ''}
-${interviewUsed ? section('Interview practice', 'Each step, in the order it happens. Practice mode is turned on from a challenge.', bars(interviewSteps)) : ''}
 ${section('Features', '', bars(byCount(sum(features, (r) => r.event)), { limit: 30, mono: true }))}
 </div>`)}
 

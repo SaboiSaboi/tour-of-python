@@ -9,8 +9,7 @@ const PATH = /^\/(?:[a-z0-9][a-z0-9-]{0,59}(?:\/[a-z0-9][a-z0-9-]{0,59}){0,2}(?:
 // Events are a fixed list. The detail is a repo id, a bucket or a number.
 const EVENTS = new Set([
   'python-ready', 'python-failed', 'python-retried', 'run-timeout',
-  'lesson-solved', 'challenge-solved', 'hint-shown', 'solution-shown', 'interview-mode',
-  'interview-prompt-copied', 'interview-generated', 'interview-started',
+  'lesson-solved', 'challenge-solved', 'hint-shown', 'solution-shown',
   'share-copied', 'share-opened', 'share-broken', 'zip-downloaded', 'challenge-built',
   'visitor', 'visit-end', 'check-failed', 'page-error',
   // Sent separately before visit-end; still accepted from tabs opened earlier.

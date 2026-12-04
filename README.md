@@ -1,6 +1,6 @@
 # Tour of Python
 
-**Free, open-source Python interview practice that runs entirely in your browser.**
+**A free, open-source tour of Python that runs entirely in your browser.**
 
 [![CI](https://github.com/SaboiSaboi/tour-of-python/actions/workflows/ci.yml/badge.svg)](https://github.com/SaboiSaboi/tour-of-python/actions/workflows/ci.yml)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
@@ -8,10 +8,10 @@
 
 **Try it: <https://tourofpython.dev>**
 
-A tour of Python in the style of the Go tour, plus interview practice: fix
-bugs, speed up slow code, solve algorithm problems and work through a system
-design. It's for job seekers who want to brush up on fundamentals and get
-ready for technical interviews.
+A tour of Python in the style of the Go tour: short lessons with code you run
+and change, from your first `print()` to how fast your code runs. After the
+tour, challenges in the style of technical interviews: fix bugs, speed up slow
+code and solve algorithm problems.
 
 <a href="https://tourofpython.dev">
   <picture>
@@ -44,17 +44,15 @@ Every lesson runs real Python in your browser. Exercises check your answer:
 **The tour.** Short lessons with code on the right that you can run and change.
 Some lessons end in a small exercise with a **Check** button.
 
-**Challenges**, in four tracks:
+**Challenges**, in three tracks:
 
 | Track | You get | It's checked by |
 |---|---|---|
 | Debugging | Code with planted bugs, and tests that are correct | Tests pass. It also warns if you changed far more lines than there were bugs |
 | Performance | Code that's right but too slow | Tests pass, plus a speed test: the code is timed on an input and on one 8 times bigger, and fails if it slows down faster than the target complexity |
 | Algorithms | A problem and an empty function | Tests, including a speed test. You must write your approach and complexity before the solution unlocks |
-| System design | A walkthrough of one design question, step by step | How a strong answer handles each step, and what interviewers listen for |
 
-Every challenge has a target time. **Interview mode** starts a clock and hides
-hints and solutions.
+Every challenge has a target time.
 
 **Challenge Builder** (`/create`). Write a debugging, performance or
 algorithms challenge in the browser. It checks that the starter fails and the
@@ -63,19 +61,8 @@ it as a link, or download a zip to submit as a pull request. A share link holds
 the whole challenge, compressed into the URL fragment (the part after `#`), which
 browsers don't send to the server when they load the page.
 
-**My challenges.** Challenges you built, opened from a link, or generated are
-kept in your browser.
-
-**Practice interview** (`/interview`). Paste a job description. An AI writes
-the coding rounds that job's interviewers would likely set, in that job's
-world: debugging, performance and algorithms rounds. Every round is checked in
-your browser (starter fails, solution passes), then you take them one after
-another against the clock. No account or key is needed:
-
-- Copy the prompt into any AI chat you like (free plans work), and paste the
-  reply back.
-- Or, optionally, use your own Anthropic API key to skip the copy and paste.
-  It is stored only in your browser and sent only to `api.anthropic.com`.
+**My challenges.** Challenges you built or opened from a link are kept in your
+browser.
 
 ## Quick start
 
@@ -142,7 +129,6 @@ content/
     *.py                                starter code and the test file
     hints.json                          optional: list of hints, shown one at a time
     solution/*.py, solution/WHY.md      the fix, and why
-    reference.md                        design track: the reference design
 runner/
   runner.py                             runs code and tests (browser and command line)
   checks.py                             helpers tests import: eq, close, raises, grows_like

@@ -15,9 +15,9 @@ type Page = { title: string; description: string; body?: string; noindex?: boole
 
 const STATIC: Record<string, Page> = {
   '/': {
-    title: 'Tour of Python: free Python interview practice in your browser',
+    title: 'Tour of Python: learn Python by running it in your browser',
     description:
-      'A Go-tour-style brush-up for Python interviews. Short lessons you run in the browser, plus debugging, performance, algorithms and system design challenges. Free and open source, no account.',
+      'A tour of Python in the style of A Tour of Go. Short lessons you run and change in the browser, ending with interview-style problems. Free and open source, no account.',
   },
   '/tour': {
     title: `The tour · ${SITE_NAME}`,
@@ -25,11 +25,7 @@ const STATIC: Record<string, Page> = {
   },
   '/challenges': {
     title: `Challenges · ${SITE_NAME}`,
-    description: 'Interview-style Python problems in debugging, performance and algorithms, each with a target time and an interview mode, plus a step-by-step system design walkthrough.',
-  },
-  '/interview': {
-    title: `Practice interview · ${SITE_NAME}`,
-    description: 'Paste a job description and get practice interview rounds for that job, checked in your browser. Works with any AI chat. No key needed.',
+    description: 'Interview-style Python problems for after the tour: debugging, performance and algorithms, each with a target time.',
   },
   '/about': {
     title: `About · ${SITE_NAME}`,
@@ -86,7 +82,7 @@ function staticBody(path: string, page: Page): string {
     .map((t) => `<h2>${escapeHtml(t.title)}</h2><p>${escapeHtml(t.blurb)}</p><ul>${t.items.map((i) => link(`/challenges/${i.id}`, i.title)).join('')}</ul>`)
     .join('')
   const intro = `<h1>${escapeHtml(path === '/' ? SITE_NAME : page.title.replace(` · ${SITE_NAME}`, ''))}</h1><p>${escapeHtml(page.description)}</p>`
-  const nav = `<ul>${link('/tour', 'The tour')}${link('/challenges', 'Challenges')}${link('/interview', 'Practice interview')}${link('/about', 'About')}</ul>`
+  const nav = `<ul>${link('/tour', 'The tour')}${link('/challenges', 'Challenges')}${link('/about', 'About')}</ul>`
   if (path === '/tour') return intro + tour
   if (path === '/challenges') return intro + challenges
   return intro + (path === '/' ? nav : '')
