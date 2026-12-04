@@ -4,7 +4,7 @@
 // Pings from open tabs feed "Online now": one total per minute, kept 10 minutes.
 
 import { MAX_BODY, allowedOrigin, isBot, parseCount } from './validate.js'
-import { statsPage } from './stats.js'
+import { THEMES, statsPage } from './stats.js'
 
 const UPSERT = `INSERT INTO counts (day, kind, name, ref, device, n) VALUES (?, ?, ?, ?, ?, 1)
   ON CONFLICT (day, kind, name, ref, device) DO UPDATE SET n = n + 1`
@@ -70,7 +70,9 @@ async function stats(request, env) {
   if (!(await authorized(request, env))) {
     return new Response('Password required.', { status: 401, headers: { 'WWW-Authenticate': 'Basic realm="Tour of Python stats"' } })
   }
-  const days = Math.min(400, Math.max(1, Number(new URL(request.url).searchParams.get('days')) || 30))
+  const params = new URL(request.url).searchParams
+  const days = Math.min(400, Math.max(1, Number(params.get('days')) || 30))
+  const theme = THEMES.includes(params.get('theme')) ? params.get('theme') : 'system'
   const dayOf = (back) => new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10)
   const since = dayOf(days - 1)
   // The same number of days just before, for "vs the days before". Skipped when
@@ -85,7 +87,7 @@ async function stats(request, env) {
   ])
   const online = live.results[0]?.n ?? 0
   const previous = before ? prev.results[0]?.n ?? 0 : null
-  return new Response(statsPage(results, days, undefined, online, previous), {
+  return new Response(statsPage(results, days, undefined, online, previous, theme), {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',

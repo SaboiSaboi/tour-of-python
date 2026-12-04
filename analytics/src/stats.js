@@ -56,8 +56,9 @@ function group(title, body, open = true) {
   return `<details class="group"${open ? ' open' : ''}><summary><h2>${esc(title)}</h2></summary>${body}</details>`
 }
 
-function tile(name, value, sub = '') {
-  return `<div class="tile"><div class="label">${esc(name)}</div><div class="value">${esc(value)}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</div>`
+// One cell of the key-figures strip. `sub` is HTML the caller has escaped.
+function kpi(name, value, sub = '') {
+  return `<div class="kpi"><div class="label">${esc(name)}</div><div class="value">${esc(value)}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`
 }
 
 // Health: a status color never alone, always with an icon and a word. It turns
@@ -73,7 +74,8 @@ function health(name, count, total, limit, okWord = 'None') {
   return `<div class="health" title="${esc(`${name}: ${state}`)}"><span class="icon">${icon}</span><span class="hname">${esc(name)}</span><span class="hvalue">${value}</span></div>`
 }
 
-// Ranked list: label, thin bar, value, share. Single series, so no legend.
+// Ranked list: a tinted bar behind each label, then the value and its share.
+// The label gets the row's full width, so long paths don't get cut off.
 function bars(entries, { limit = 12, total: whole, mono = false, fmtName = mono ? breakable : (k) => esc(k) } = {}) {
   if (!entries.length) return empty
   const shown = entries.slice(0, limit)
@@ -82,11 +84,11 @@ function bars(entries, { limit = 12, total: whole, mono = false, fmtName = mono 
   const rows = shown
     .map(([k, n]) => {
       const w = Math.max(1.5, (n / max) * 100).toFixed(1)
-      return `<li title="${esc(`${k}: ${fmt(n)} (${pct(n, all)})`)}"><span class="bname${mono ? ' mono' : ''}">${fmtName(k)}</span><span class="track"><span class="fill" style="width:${w}%"></span></span><span class="bval">${fmt(n)}</span><span class="bpct">${pct(n, all)}</span></li>`
+      return `<li title="${esc(`${k}: ${fmt(n)} (${pct(n, all)})`)}"><span class="bname${mono ? ' mono' : ''}"><span class="fill" style="width:${w}%"></span><span class="btext">${fmtName(k)}</span></span><span class="bval">${fmt(n)}</span><span class="bpct">${pct(n, all)}</span></li>`
     })
     .join('')
   const more = entries.length > limit ? `<p class="note more">and ${fmt(entries.length - limit)} more</p>` : ''
-  return `<ul class="bars${mono ? ' wide' : ''}">${rows}</ul>${more}`
+  return `<ul class="bars">${rows}</ul>${more}`
 }
 
 // Parts of a whole: a tall segmented bar with its share printed inside, and a
@@ -106,10 +108,10 @@ function segmented(entries) {
   return `<div class="segbar" role="img" aria-label="${esc(parts.map(([k, n]) => `${label(k)} ${pct(n, all)}`).join(', '))}">${blocks}</div><ul class="legend">${legend}</ul>`
 }
 
-// Visits per day: columns from one baseline, clean ticks, hairline grid.
-function dailyChart(series) {
-  const W = 880
-  const H = 200
+// Visits per day: columns from one baseline, clean ticks, hairline grid. Drawn
+// at the width it shows at, so its labels stay readable: wide, or for phones.
+function dailyChart(series, W = 1080, cls = '') {
+  const H = 220
   const pad = { l: 36, r: 8, t: 14, b: 24 }
   const max = Math.max(...series.map((d) => d.n), 0)
   const step = max <= 5 ? 1 : max <= 10 ? 2 : max <= 25 ? 5 : max <= 50 ? 10 : 10 ** Math.floor(Math.log10(max / 2)) * (max / 10 ** Math.floor(Math.log10(max)) > 5 ? 5 : 2)
@@ -148,7 +150,7 @@ function dailyChart(series) {
   const axis = marks
     .map((i) => `<text x="${(i ? pad.l + i * slot + slot / 2 : pad.l).toFixed(1)}" y="${H - 6}" class="tick"${i ? ' text-anchor="middle"' : ''}>${short(series[i].day)}</text>`)
     .join('') + `<text x="${W - pad.r}" y="${H - 6}" class="tick" text-anchor="end">Today</text>`
-  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Visits per day, ${esc(series[0].day)} to ${esc(series.at(-1).day)}, peak ${fmt(peak.n)}">${grid}${cols}${peakLabel}${axis}</svg>`
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart ${cls}" role="img" aria-label="Visits per day, ${esc(series[0].day)} to ${esc(series.at(-1).day)}, peak ${fmt(peak.n)}">${grid}${cols}${peakLabel}${axis}</svg>`
 }
 
 function grid(head, rows) {
@@ -157,7 +159,15 @@ function grid(head, rows) {
 }
 const row = (cells) => `<tr>${cells.map((c, i) => (i ? `<td class="n">${typeof c === 'number' ? fmt(c) : esc(c)}</td>` : `<td>${breakable(c)}</td>`)).join('')}</tr>`
 
-export function statsPage(rows, days, today = new Date().toISOString().slice(0, 10), online = null, previous = null) {
+// Dark tokens, used both when the device prefers dark and when Dark is picked.
+const DARK = `color-scheme:dark;
+--page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink-2:#c3c2b7;--muted:#898781;--grid:#2c2c2a;--base:#383835;--ring:rgba(255,255,255,.10);
+--series:#3987e5;--track:#2c2c2a;--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--good-ink:#2fbf2f;--critical-ink:#f07070`
+
+export const THEMES = ['system', 'light', 'dark']
+
+export function statsPage(rows, days, today = new Date().toISOString().slice(0, 10), online = null, previous = null, theme = 'system') {
+  if (!THEMES.includes(theme)) theme = 'system'
   const visits = rows.filter((r) => r.kind === 'visit')
   const pages = rows.filter((r) => r.kind !== 'event') // a visit is also a page view
   const events = rows.filter((r) => r.kind === 'event').map((r) => ({ ...r, event: split(r.name)[0], detail: split(r.name)[1] }))
@@ -250,10 +260,17 @@ export function statsPage(rows, days, today = new Date().toISOString().slice(0, 
     series.push({ day, n: perDay.get(day) || 0 })
   }
   const totalVisits = total(visits)
+  // Change from the same number of days before: an arrow, a sign and a word,
+  // never color alone.
   let change = ''
   if (previous !== null) {
     const diff = previous ? Math.round(((totalVisits - previous) / previous) * 100) : null
-    change = diff === null ? `No visits in the ${days} days before` : `${diff > 0 ? '+' : diff < 0 ? '−' : '±'}${Math.abs(diff)}% vs the ${days} days before (${fmt(previous)})`
+    if (diff === null) change = `<span class="vs">None in prior ${days} days</span>`
+    else {
+      const dir = diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat'
+      const arrow = dir === 'flat' ? '' : `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="${dir === 'up' ? 'M5 1.5 9 7.5H1z' : 'M5 8.5 1 2.5h8z'}"/></svg>`
+      change = `<span class="delta ${dir}" title="${fmt(previous)} visits in the ${days} days before">${arrow}${diff > 0 ? '+' : diff < 0 ? '−' : '±'}${Math.abs(diff)}%</span> <span class="vs">vs prior ${days} days</span>`
+    }
   }
   const dailyTable = series
     .slice()
@@ -261,18 +278,26 @@ export function statsPage(rows, days, today = new Date().toISOString().slice(0, 
     .filter((d) => d.n)
     .map((d) => row([d.day, d.n]))
 
+  // Both choices live in the link, so changing one keeps the other. No script
+  // and no cookie: a bookmark keeps the theme. System is the default.
+  const link = (d, t) => `?days=${d}${t === 'system' ? '' : `&amp;theme=${t}`}`
+  const themes = THEMES
+    .map((t) => {
+      const name = t[0].toUpperCase() + t.slice(1)
+      return t === theme ? `<a aria-current="page">${name}</a>` : `<a href="${link(days, t)}">${name}</a>`
+    })
+    .join('')
   const range = [7, 30, 90, 365]
-    .map((d) => (d === days ? `<a aria-current="page">${d} days</a>` : `<a href="?days=${d}">${d} days</a>`))
+    .map((d) => (d === days ? `<a aria-current="page">${d} days</a>` : `<a href="${link(d, theme)}">${d} days</a>`))
     .join('')
 
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  return `<!doctype html><html lang="en"${theme === 'system' ? '' : ` data-theme="${theme}"`}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Usage stats</title><style>
 :root{color-scheme:light;
 --page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--muted:#6f6e69;--grid:#e1e0d9;--base:#c3c2b7;--ring:rgba(11,11,11,.10);
---series:#2a78d6;--track:#e1e0d9;--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--good:#0ca30c;--critical:#d03b3b;--good-ink:#006300}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;
---page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink-2:#c3c2b7;--muted:#898781;--grid:#2c2c2a;--base:#383835;--ring:rgba(255,255,255,.10);
---series:#3987e5;--track:#2c2c2a;--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--good-ink:#0ca30c}}
+--series:#2a78d6;--track:#e1e0d9;--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--good:#0ca30c;--critical:#d03b3b;--good-ink:#006300;--critical-ink:#b42323}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${DARK}}}
+:root[data-theme="dark"]{${DARK}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:1120px;margin:0 auto;padding:28px 16px 72px}
@@ -283,6 +308,8 @@ h1{font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em}
 .range a{padding:5px 11px;border-radius:6px;color:var(--ink-2);text-decoration:none;font-size:13px;white-space:nowrap}
 .range a:hover{color:var(--ink)}
 .range a[aria-current]{background:var(--page);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--ring)}
+.range a:focus-visible{outline:2px solid var(--series);outline-offset:1px}
+.controls{display:flex;flex-wrap:wrap;gap:8px}
 h2{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:36px 0 10px}
 h3{font-size:14px;font-weight:600;margin:0 0 2px}
 .group{margin:0}.group>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;margin:36px 0 10px;border-radius:6px;width:max-content;max-width:100%}
@@ -297,21 +324,22 @@ summary:focus-visible{outline:2px solid var(--series);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.group>summary::before,.fold>summary::before{transition:none}}
 .note{color:var(--ink-2);font-size:12.5px;margin:0 0 12px}
 .card{background:var(--surface);border-radius:12px;box-shadow:0 0 0 1px var(--ring);padding:16px 18px;min-width:0}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
-.hero{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:12px}
-.herofig .label{color:var(--ink-2);font-size:13px}
-.herofig .value{font-size:56px;line-height:1.05;font-weight:600;letter-spacing:-.02em;margin:6px 0 4px}
-.herofig .sub{color:var(--ink-2);font-size:13px}
-.herofig{display:flex;flex-direction:column;justify-content:center}
-.change{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--grid);color:var(--ink-2);font-size:13px;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.audience{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.audience .src{grid-column:1}.audience .dev{grid-column:1}.audience .pages{grid-column:2;grid-row:1 / span 2}
+.overview{padding:0;overflow:hidden}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--grid);border-bottom:1px solid var(--grid)}
+.kpi{background:var(--surface);padding:14px 18px 16px}
+.kpi .label{color:var(--ink-2);font-size:12.5px}
+.kpi .value{font-size:26px;font-weight:600;letter-spacing:-.015em;line-height:1.2;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:12px;margin-top:4px;color:var(--muted);font-variant-numeric:tabular-nums}
+.kpi:first-child .value{font-size:32px}
+.delta{display:inline-flex;align-items:center;gap:3px;font-weight:600}.delta svg{width:9px;height:9px;fill:currentColor}
+.delta.up{color:var(--good-ink)}.delta.down{color:var(--critical-ink)}.delta.flat{color:var(--ink-2)}
+.chartpane{padding:16px 18px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .stack{margin-top:12px}
-.chartwrap{overflow-x:auto}.chartwrap .chart{min-width:520px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
-.tile{background:var(--surface);border-radius:12px;box-shadow:0 0 0 1px var(--ring);padding:12px 14px}
-.tile .label{color:var(--ink-2);font-size:12.5px}
-.tile .value{font-size:24px;font-weight:600;letter-spacing:-.01em;margin-top:2px}
-.tile .sub{color:var(--muted);font-size:12px}
+.chart.narrow{display:none}@media (max-width:640px){.chart.wide{display:none}.chart.narrow{display:block}}
 .chart{width:100%;height:auto;display:block;margin-top:8px}
 .chart .grid{stroke:var(--grid);stroke-width:1}.chart .base{stroke:var(--base);stroke-width:1}
 .chart .tick{fill:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
@@ -323,12 +351,14 @@ summary:focus-visible{outline:2px solid var(--series);outline-offset:3px}
 .health .icon svg{width:16px;height:16px;display:block}
 .health .hname{color:var(--ink-2);font-size:13px;flex:1}
 .health .hvalue{font-weight:600}.health .of{color:var(--muted);font-weight:400;font-size:12px}
-.bars{list-style:none;margin:0;padding:0;display:grid;gap:7px}
-.bars li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(60px,1fr) auto 3.2em;align-items:center;gap:10px;font-size:13px}
-.bname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bname.mono{white-space:normal}.nw{white-space:nowrap}
-.bars.wide li{grid-template-columns:minmax(0,2fr) minmax(40px,.8fr) auto 3.2em}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
-.track{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
-.fill{display:block;height:100%;border-radius:4px;background:var(--series)}
+.bars{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:3px}
+.bars li{display:grid;grid-template-columns:minmax(0,1fr) auto 3.2em;align-items:center;gap:12px;font-size:13px}
+.bname{position:relative;display:block;padding:5px 8px;border-radius:5px;min-width:0}
+.bname .fill{position:absolute;inset:0 auto 0 0;border-radius:5px;background:color-mix(in srgb,var(--series) 16%,transparent)}
+.btext{position:relative;display:block;overflow:hidden;text-overflow:ellipsis}
+.bars li:hover .fill{background:color-mix(in srgb,var(--series) 26%,transparent)}
+.bname .btext{white-space:nowrap}.bname.mono .btext{white-space:normal}.nw{white-space:nowrap}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
 .bval{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
 .bpct{font-variant-numeric:tabular-nums;text-align:right;color:var(--muted);font-size:12px}
 .more{margin:8px 0 0}
@@ -348,22 +378,22 @@ td:first-child{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
 tbody tr:last-child td{border-bottom:0}
 .empty{color:var(--muted);font-size:13px;margin:6px 0 0}
 footer{margin-top:40px;color:var(--muted);font-size:12px}
-@media (max-width:640px){table{min-width:0}td:first-child{white-space:normal}th{white-space:normal}.n{padding-left:8px}.hero{grid-template-columns:1fr}.herofig .value{font-size:48px}.bars li{grid-template-columns:minmax(0,1fr) 70px auto 2.8em}}
+@media (max-width:640px){table{min-width:0}td:first-child{white-space:normal}th{white-space:normal}.n{padding-left:8px}.audience{grid-template-columns:1fr}.audience .pages{grid-column:1;grid-row:auto}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{padding:12px 14px}.kpi:first-child .value{font-size:28px}.bars li{gap:8px}}
 </style></head><body><main>
-<header><div><h1>Tour of Python usage</h1><p class="lede">Daily totals, UTC. No visitor is identifiable.</p></div><nav class="range" aria-label="Range">${range}</nav></header>
+<header><div><h1>Tour of Python usage</h1><p class="lede">Daily totals, UTC. No visitor is identifiable.</p></div><div class="controls"><nav class="range" aria-label="Range">${range}</nav><nav class="range" aria-label="Theme">${themes}</nav></div></header>
 
-<div class="hero">
-<h2 class="sr">Overview</h2>
-<section class="card herofig">${tile('Visits', fmt(totalVisits), `${fmt(total(pages))} page views · last ${days} days`).replace('class="tile"', 'class="fig"')}${change ? `<p class="change">${esc(change)}</p>` : ''}</section>
-<section class="card"><h3>Visits per day</h3>${totalVisits ? `<div class="chartwrap">${dailyChart(series)}</div>` : empty}
-${dailyTable.length ? `<details class="table-toggle"><summary>Show as table</summary>${grid(['Day', 'Visits'], dailyTable)}</details>` : ''}</section>
+<section class="card overview"><h2 class="sr">Overview, last ${days} days</h2>
+<div class="kpis">
+${kpi('Visits', fmt(totalVisits), change)}
+${kpi('Page views', fmt(total(pages)), totalVisits ? `<span class="vs">${(total(pages) / totalVisits).toFixed(1)} per visit</span>` : '')}
+${online === null ? '' : kpi('Online now', fmt(online), '<span class="vs">open tabs, last minute</span>')}
+${kpi('Returning', pct(visitors.get('returning') || 0, knownVisitors), knownVisitors ? '<span class="vs">had saved progress</span>' : '')}
+${kpi('Lessons solved', fmt(total(ev('lesson-solved'))))}
+${kpi('Challenges solved', fmt(total(ev('challenge-solved'))))}
 </div>
-<div class="tiles">
-${online === null ? '' : tile('Online now', fmt(online), 'open tabs, last minute')}
-${tile('Returning visitors', pct(visitors.get('returning') || 0, knownVisitors), knownVisitors ? `of ${fmt(knownVisitors)} visits, by saved progress` : '')}
-${tile('Lessons solved', fmt(total(ev('lesson-solved'))))}
-${tile('Challenges solved', fmt(total(ev('challenge-solved'))))}
-</div>
+<div class="chartpane"><h3>Visits per day</h3>${totalVisits ? `${dailyChart(series, 1080, 'wide')}${dailyChart(series, 400, 'narrow')}` : empty}
+${dailyTable.length ? `<details class="table-toggle"><summary>Show as table</summary>${grid(['Day', 'Visits'], dailyTable)}</details>` : ''}</div>
+</section>
 
 ${group('Health', `<p class="note">Red above 2% of loads for Python, or 1% of visits for timeouts and page errors.</p><div class="healthrow">
 ${health('Python failed to load', failed, ready + failed, 0.02)}
@@ -371,10 +401,10 @@ ${health('Run timeouts', total(ev('run-timeout')), totalVisits, 0.01)}
 ${health('Page errors', total(ev('page-error')), totalVisits, 0.01)}
 </div>`)}
 
-${group('Audience', `<div class="cols">
-${section('Top pages', '', bars(byCount(sum(pages, (r) => r.name)), { mono: true }))}
-${section('Where visits come from', 'Direct means no source was sent: a typed address, a bookmark, or an app. Add ?ref= to links you share (like ?ref=hn) to see them by name.', bars(byCount(sum(visits, (r) => sourceName(r.ref))), { fmtName: (k) => esc(k) }))}
-<section class="card"><h3>Devices</h3>${segmented(byCount(sum(visits, (r) => r.device || 'unknown')))}</section>
+${group('Audience', `<div class="cols audience">
+${section('Where visits come from', 'Direct means no source was sent: a typed address, a bookmark, or an app. Add ?ref= to links you share (like ?ref=hn) to see them by name.', bars(byCount(sum(visits, (r) => sourceName(r.ref))), { fmtName: (k) => esc(k) }), 'src')}
+${section('Top pages', '', bars(byCount(sum(pages, (r) => r.name)), { mono: true }), 'pages')}
+<section class="card dev"><h3>Devices</h3>${segmented(byCount(sum(visits, (r) => r.device || 'unknown')))}</section>
 </div>`)}
 
 ${group('Engagement', `<div class="cols">
