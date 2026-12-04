@@ -24,6 +24,8 @@ const LABELS = {
   new: 'New', returning: 'Returning', desktop: 'Desktop', mobile: 'Mobile', tablet: 'Tablet', unknown: 'Unknown',
 }
 const label = (k) => LABELS[k] ?? k
+// A path or id that may wrap, but only after a slash, never mid-word.
+const breakable = (path) => String(path).split('/').map((part) => `<span class="nw">${esc(part)}</span>`).join('/<wbr>')
 const byOrder = (m) => [...m].sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]))
 const byCount = (m) => [...m].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))
 const byName = (m) => [...m].sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'en', { numeric: true }))
@@ -48,22 +50,31 @@ function section(title, note, body, cls = '') {
   return `<section class="card ${cls}"><h3>${esc(title)}</h3>${note ? `<p class="note">${esc(note)}</p>` : ''}${body}</section>`
 }
 
+// A collapsible group: native <details>, so it works with no script and from
+// the keyboard. Open by default, so nothing is hidden on first load.
+function group(title, body, open = true) {
+  return `<details class="group"${open ? ' open' : ''}><summary><h2>${esc(title)}</h2></summary>${body}</details>`
+}
+
 function tile(name, value, sub = '') {
   return `<div class="tile"><div class="label">${esc(name)}</div><div class="value">${esc(value)}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</div>`
 }
 
-// Health: a status color never alone, always with an icon and a word.
-function health(name, count, total, okWord = 'None') {
-  const bad = count > 0
+// Health: a status color never alone, always with an icon and a word. It turns
+// red only above `limit`, a share of `total`, so one error in thousands of
+// visits isn't an alarm. The count shows either way.
+function health(name, count, total, limit, okWord = 'None') {
+  const bad = total ? count / total > limit : count > 0
   const icon = bad
     ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 15 14H1z" fill="var(--critical)"/><path d="M8 6v3.5M8 11.5v.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>'
     : '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--good)"/><path d="m4.8 8.2 2.2 2.2 4.2-4.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-  const value = bad ? `${fmt(count)}${total ? ` <span class="of">of ${fmt(total)}</span>` : ''}` : okWord
-  return `<div class="health"><span class="icon">${icon}</span><span class="hname">${esc(name)}</span><span class="hvalue">${value}</span></div>`
+  const value = count ? `${fmt(count)}${total ? ` <span class="of">of ${fmt(total)}</span>` : ''}` : okWord
+  const state = bad ? `above ${Math.round(limit * 100)}%` : 'within normal range'
+  return `<div class="health" title="${esc(`${name}: ${state}`)}"><span class="icon">${icon}</span><span class="hname">${esc(name)}</span><span class="hvalue">${value}</span></div>`
 }
 
 // Ranked list: label, thin bar, value, share. Single series, so no legend.
-function bars(entries, { limit = 12, total: whole, fmtName = (k) => esc(k), mono = false } = {}) {
+function bars(entries, { limit = 12, total: whole, mono = false, fmtName = mono ? breakable : (k) => esc(k) } = {}) {
   if (!entries.length) return empty
   const shown = entries.slice(0, limit)
   const max = Math.max(1, ...shown.map((e) => e[1]))
@@ -75,7 +86,7 @@ function bars(entries, { limit = 12, total: whole, fmtName = (k) => esc(k), mono
     })
     .join('')
   const more = entries.length > limit ? `<p class="note more">and ${fmt(entries.length - limit)} more</p>` : ''
-  return `<ul class="bars">${rows}</ul>${more}`
+  return `<ul class="bars${mono ? ' wide' : ''}">${rows}</ul>${more}`
 }
 
 // Parts of a whole: a tall segmented bar with its share printed inside, and a
@@ -86,9 +97,7 @@ function segmented(entries) {
   if (!all) return empty
   const blocks = parts
     .map(([k, n], i) => {
-      const share = n / all
-      const text = share >= 0.12 ? `<span>${pct(n, all)}</span>` : ''
-      return `<span class="seg s${Math.min(i, 3) + 1}" style="flex:${n}" title="${esc(`${label(k)}: ${fmt(n)} (${pct(n, all)})`)}">${text}</span>`
+      return `<span class="seg s${Math.min(i, 3) + 1}" style="flex:${n}" title="${esc(`${label(k)}: ${fmt(n)} (${pct(n, all)})`)}"></span>`
     })
     .join('')
   const legend = parts
@@ -127,14 +136,18 @@ function dailyChart(series) {
         ? `M${x.toFixed(1)},${(pad.t + ih).toFixed(1)}V${(yTop + r).toFixed(1)}Q${x.toFixed(1)},${yTop.toFixed(1)} ${(x + r).toFixed(1)},${yTop.toFixed(1)}H${(x + bw - r).toFixed(1)}Q${(x + bw).toFixed(1)},${yTop.toFixed(1)} ${(x + bw).toFixed(1)},${(yTop + r).toFixed(1)}V${(pad.t + ih).toFixed(1)}Z`
         : ''
       // The hit target is the whole slot, taller than the mark.
-      return `<g class="col"><title>${esc(d.day)}: ${fmt(d.n)} visit${d.n === 1 ? '' : 's'}</title><rect x="${(pad.l + i * slot).toFixed(1)}" y="${pad.t}" width="${slot.toFixed(1)}" height="${ih}" class="hit"/>${path ? `<path d="${path}" class="mark"/>` : ''}</g>`
+      const last = i === series.length - 1
+      return `<g class="col"><title>${esc(d.day)}: ${fmt(d.n)} visit${d.n === 1 ? '' : 's'}${last ? ' so far today' : ''}</title><rect x="${(pad.l + i * slot).toFixed(1)}" y="${pad.t}" width="${slot.toFixed(1)}" height="${ih}" class="hit"/>${path ? `<path d="${path}" class="mark${last ? ' today' : ''}"/>` : ''}</g>`
     })
     .join('')
-  // Label only the peak, and the first and last dates on the axis.
+  // Label only the peak, and a few dates on the axis, ending at today.
   const px = pad.l + series.indexOf(peak) * slot + slot / 2
   const peakLabel = peak.n > 0 ? `<text x="${px.toFixed(1)}" y="${(y(peak.n) - 5).toFixed(1)}" class="peak" text-anchor="middle">${fmt(peak.n)}</text>` : ''
   const short = (day) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
-  const axis = `<text x="${pad.l}" y="${H - 6}" class="tick">${short(series[0].day)}</text><text x="${W - pad.r}" y="${H - 6}" class="tick" text-anchor="end">${short(series.at(-1).day)}</text>`
+  const marks = [...new Set([0, 0.25, 0.5, 0.75].map((f) => Math.round(f * (series.length - 1))))].filter((i) => i < series.length - 1)
+  const axis = marks
+    .map((i) => `<text x="${(i ? pad.l + i * slot + slot / 2 : pad.l).toFixed(1)}" y="${H - 6}" class="tick"${i ? ' text-anchor="middle"' : ''}>${short(series[i].day)}</text>`)
+    .join('') + `<text x="${W - pad.r}" y="${H - 6}" class="tick" text-anchor="end">Today</text>`
   return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Visits per day, ${esc(series[0].day)} to ${esc(series.at(-1).day)}, peak ${fmt(peak.n)}">${grid}${cols}${peakLabel}${axis}</svg>`
 }
 
@@ -142,9 +155,9 @@ function grid(head, rows) {
   if (!rows.length) return empty
   return `<div class="tablewrap"><table><thead><tr>${head.map((h, i) => `<th${i ? ' class="n"' : ''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
 }
-const row = (cells) => `<tr>${cells.map((c, i) => (i ? `<td class="n">${fmt(c)}</td>` : `<td>${esc(c)}</td>`)).join('')}</tr>`
+const row = (cells) => `<tr>${cells.map((c, i) => (i ? `<td class="n">${typeof c === 'number' ? fmt(c) : esc(c)}</td>` : `<td>${breakable(c)}</td>`)).join('')}</tr>`
 
-export function statsPage(rows, days, today = new Date().toISOString().slice(0, 10), online = null) {
+export function statsPage(rows, days, today = new Date().toISOString().slice(0, 10), online = null, previous = null) {
   const visits = rows.filter((r) => r.kind === 'visit')
   const pages = rows.filter((r) => r.kind !== 'event') // a visit is also a page view
   const events = rows.filter((r) => r.kind === 'event').map((r) => ({ ...r, event: split(r.name)[0], detail: split(r.name)[1] }))
@@ -155,14 +168,17 @@ export function statsPage(rows, days, today = new Date().toISOString().slice(0, 
   const ends = ev('visit-end').map((e) => ({ ...e, pages: e.detail.split('/')[0], time: e.detail.split('/')[1] || '' }))
   const visitPages = sum([...ends, ...ev('visit-pages').map((e) => ({ ...e, pages: e.detail }))], (r) => r.pages)
   const visitTime = sum([...ends, ...ev('visit-time').map((e) => ({ ...e, time: e.detail }))], (r) => r.time)
-  const endedVisits = [...visitPages.values()].reduce((a, b) => a + b, 0)
   const visitors = sum(ev('visitor'), (r) => r.detail)
   const knownVisitors = total(ev('visitor'))
 
-  // Each lesson: solved, failed checks and solutions shown, grouped by chapter.
+  // Views of each page, so solves can be read against how many tried.
+  const views = sum(pages, (r) => r.name)
+
+  // Each lesson: views, solved, failed checks and solutions shown, by chapter.
+  // A lesson with views but no events still shows, so a drop to zero is seen.
   const lessons = new Map()
   const lessonBump = (id, col, n) => {
-    const r = lessons.get(id) || { solved: 0, failed: 0, solutions: 0 }
+    const r = lessons.get(id) || { views: 0, solved: 0, failed: 0, solutions: 0 }
     r[col] += n
     lessons.set(id, r)
   }
@@ -170,12 +186,14 @@ export function statsPage(rows, days, today = new Date().toISOString().slice(0, 
   for (const e of ev('lesson-solved')) lessonBump(e.detail, 'solved', e.n)
   for (const e of ev('check-failed')) if (isLesson(e.detail)) lessonBump(e.detail, 'failed', e.n)
   for (const e of ev('solution-shown')) if (isLesson(e.detail)) lessonBump(e.detail, 'solutions', e.n)
+  for (const [path, n] of views) if (/^\/tour\/\d[^/]*\/[^/]+$/.test(path)) lessonBump(path.slice(6), 'views', n)
   const lessonIds = [...lessons.keys()].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
   const chapters = new Map()
   for (const id of lessonIds) {
     const ch = id.split('/')[0]
-    const c = chapters.get(ch) || { solved: 0, failed: 0, solutions: 0, lessons: 0 }
+    const c = chapters.get(ch) || { views: 0, solved: 0, failed: 0, solutions: 0, lessons: 0 }
     const l = lessons.get(id)
+    c.views += l.views
     c.solved += l.solved
     c.failed += l.failed
     c.solutions += l.solutions
@@ -186,7 +204,7 @@ export function statsPage(rows, days, today = new Date().toISOString().slice(0, 
   // Each challenge: solved, failed checks, hints and solutions side by side.
   const challengeIds = new Map()
   const bump = (id, col, n) => {
-    const r = challengeIds.get(id) || { solved: 0, failed: 0, hints: 0, solutions: 0 }
+    const r = challengeIds.get(id) || { views: 0, solved: 0, failed: 0, hints: 0, solutions: 0 }
     r[col] += n
     challengeIds.set(id, r)
   }
@@ -194,13 +212,34 @@ export function statsPage(rows, days, today = new Date().toISOString().slice(0, 
   for (const e of ev('check-failed')) if (!isLesson(e.detail)) bump(e.detail, 'failed', e.n)
   for (const e of ev('hint-shown')) bump(e.detail.replace(/\/\d+$/, ''), 'hints', e.n)
   for (const e of ev('solution-shown')) if (e.detail.includes('/') && !isLesson(e.detail)) bump(e.detail, 'solutions', e.n)
+  for (const [path, n] of views) if (/^\/challenges\/[^/]+\/[^/]+$/.test(path)) bump(path.slice(12), 'views', n)
+  // Solved against views: views repeat across visits, so this is a rough guide.
+  const rate = (solved, seen) => (seen ? pct(Math.min(solved, seen), seen) : '–')
   const challengeRows = [...challengeIds]
-    .sort((a, b) => b[1].solved - a[1].solved || a[0].localeCompare(b[0]))
-    .map(([id, c]) => row([id, c.solved, c.failed, c.hints, c.solutions]))
+    .sort((a, b) => b[1].views - a[1].views || b[1].solved - a[1].solved || a[0].localeCompare(b[0]))
+    .map(([id, c]) => row([id, c.views, c.solved, rate(c.solved, c.views), c.failed, c.hints, c.solutions]))
+
+  // Lessons that need work: the most failed checks per solve, among lessons
+  // enough people tried for the number to mean something.
+  const needsWork = lessonIds
+    .map((id) => [id, lessons.get(id)])
+    .filter(([, l]) => l.views >= 20 && l.failed > 0)
+    .map(([id, l]) => [id, l, l.failed / Math.max(1, l.solved)])
+    .sort((a, b) => b[2] - a[2] || b[1].views - a[1].views)
+    .slice(0, 6)
+    .map(([id, l, perSolve]) => row([id, l.views, rate(l.solved, l.views), perSolve.toFixed(1)]))
 
   const ready = total(ev('python-ready'))
   const failed = total(ev('python-failed'))
-  const special = new Set(['python-ready', 'python-failed', 'python-retried', 'run-timeout', 'lesson-solved', 'challenge-solved', 'hint-shown', 'solution-shown', 'visitor', 'visit-end', 'visit-pages', 'visit-time', 'check-failed', 'page-error'])
+  const interviewSteps = [
+    ['interview-mode', 'Practice mode'],
+    ['interview-prompt-copied', 'Prompt copied'],
+    ['interview-generated/paste', 'Reply pasted back'],
+    ['interview-generated/own-key', 'Own key used'],
+    ['interview-started', 'Interview started'],
+  ].map(([key, name]) => [name, total(events.filter((e) => (key.includes('/') ? e.name === key : e.event === key)))])
+  const interviewUsed = interviewSteps.some(([, n]) => n > 0)
+  const special = new Set(['interview-mode', 'interview-prompt-copied', 'interview-generated', 'interview-started', 'python-ready', 'python-failed', 'python-retried', 'run-timeout', 'lesson-solved', 'challenge-solved', 'hint-shown', 'solution-shown', 'visitor', 'visit-end', 'visit-pages', 'visit-time', 'check-failed', 'page-error'])
   const features = events.filter((e) => !special.has(e.event))
 
   // Every day in the range, including days with no visits.
@@ -211,7 +250,11 @@ export function statsPage(rows, days, today = new Date().toISOString().slice(0, 
     series.push({ day, n: perDay.get(day) || 0 })
   }
   const totalVisits = total(visits)
-  const topSource = byCount(sum(visits.filter((r) => r.ref && r.ref !== 'self'), (r) => sourceName(r.ref)))[0]
+  let change = ''
+  if (previous !== null) {
+    const diff = previous ? Math.round(((totalVisits - previous) / previous) * 100) : null
+    change = diff === null ? `No visits in the ${days} days before` : `${diff > 0 ? '+' : diff < 0 ? '−' : '±'}${Math.abs(diff)}% vs the ${days} days before (${fmt(previous)})`
+  }
   const dailyTable = series
     .slice()
     .reverse()
@@ -225,7 +268,7 @@ export function statsPage(rows, days, today = new Date().toISOString().slice(0, 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Usage stats</title><style>
 :root{color-scheme:light;
---page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--muted:#898781;--grid:#e1e0d9;--base:#c3c2b7;--ring:rgba(11,11,11,.10);
+--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--muted:#6f6e69;--grid:#e1e0d9;--base:#c3c2b7;--ring:rgba(11,11,11,.10);
 --series:#2a78d6;--track:#e1e0d9;--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--good:#0ca30c;--critical:#d03b3b;--good-ink:#006300}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;
 --page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink-2:#c3c2b7;--muted:#898781;--grid:#2c2c2a;--base:#383835;--ring:rgba(255,255,255,.10);
@@ -242,6 +285,16 @@ h1{font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em}
 .range a[aria-current]{background:var(--page);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--ring)}
 h2{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:36px 0 10px}
 h3{font-size:14px;font-weight:600;margin:0 0 2px}
+.group{margin:0}.group>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;margin:36px 0 10px;border-radius:6px;width:max-content;max-width:100%}
+.group>summary h2{margin:0}.group>summary::-webkit-details-marker,.fold>summary::-webkit-details-marker{display:none}
+.group>summary::before,.fold>summary::before{content:"";width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s ease-out;flex:none;margin:0 2px}
+.group[open]>summary::before,.fold[open]>summary::before{transform:rotate(45deg) translate(-1px,-1px)}
+.group>summary:hover h2,.group>summary:hover::before{color:var(--ink-2);border-color:var(--ink-2)}
+summary:focus-visible{outline:2px solid var(--series);outline-offset:3px}
+.fold{margin-top:12px}.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:8px;border-radius:6px}
+.fold>summary::before{align-self:center}.fold>summary h3{margin:0}.fold .count{color:var(--ink-2);font-size:12.5px}
+.fold[open]>summary{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.group>summary::before,.fold>summary::before{transition:none}}
 .note{color:var(--ink-2);font-size:12.5px;margin:0 0 12px}
 .card{background:var(--surface);border-radius:12px;box-shadow:0 0 0 1px var(--ring);padding:16px 18px;min-width:0}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
@@ -249,9 +302,10 @@ h3{font-size:14px;font-weight:600;margin:0 0 2px}
 .herofig .label{color:var(--ink-2);font-size:13px}
 .herofig .value{font-size:56px;line-height:1.05;font-weight:600;letter-spacing:-.02em;margin:6px 0 4px}
 .herofig .sub{color:var(--ink-2);font-size:13px}
-.herofig{display:flex;flex-direction:column;justify-content:space-between;gap:20px}
-.topsrc{border-top:1px solid var(--grid);padding-top:14px}.topsrc .srcname{font-weight:600;margin-top:2px;overflow-wrap:anywhere}.topsrc .sub{color:var(--ink-2);font-size:12.5px}
-h3.gap{margin-top:22px}
+.herofig{display:flex;flex-direction:column;justify-content:center}
+.change{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--grid);color:var(--ink-2);font-size:13px;font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.stack{margin-top:12px}
 .chartwrap{overflow-x:auto}.chartwrap .chart{min-width:520px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
 .tile{background:var(--surface);border-radius:12px;box-shadow:0 0 0 1px var(--ring);padding:12px 14px}
@@ -262,8 +316,8 @@ h3.gap{margin-top:22px}
 .chart .grid{stroke:var(--grid);stroke-width:1}.chart .base{stroke:var(--base);stroke-width:1}
 .chart .tick{fill:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
 .chart .peak{fill:var(--ink-2);font-size:11px;font-weight:600}
-.chart .mark{fill:var(--series)}.chart .hit{fill:transparent}.chart .col:hover .mark{opacity:.8}.chart .col:hover .hit{fill:var(--grid);fill-opacity:.45}
-details{margin-top:10px}summary{cursor:pointer;color:var(--ink-2);font-size:12.5px}
+.chart .mark{fill:var(--series)}.chart .mark.today{fill-opacity:.45}.chart .hit{fill:transparent}.chart .col:hover .mark{opacity:.8}.chart .col:hover .hit{fill:var(--grid);fill-opacity:.45}
+.table-toggle{margin-top:10px}.table-toggle>summary{cursor:pointer;color:var(--ink-2);font-size:12.5px;width:max-content;border-radius:4px}
 .healthrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .health{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:12px;box-shadow:0 0 0 1px var(--ring);padding:12px 14px}
 .health .icon svg{width:16px;height:16px;display:block}
@@ -271,15 +325,16 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--ink-2);font-size:12.5
 .health .hvalue{font-weight:600}.health .of{color:var(--muted);font-weight:400;font-size:12px}
 .bars{list-style:none;margin:0;padding:0;display:grid;gap:7px}
 .bars li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(60px,1fr) auto 3.2em;align-items:center;gap:10px;font-size:13px}
-.bname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.bname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bname.mono{white-space:normal}.nw{white-space:nowrap}
+.bars.wide li{grid-template-columns:minmax(0,2fr) minmax(40px,.8fr) auto 3.2em}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
 .track{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
 .fill{display:block;height:100%;border-radius:4px;background:var(--series)}
 .bval{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
 .bpct{font-variant-numeric:tabular-nums;text-align:right;color:var(--muted);font-size:12px}
 .more{margin:8px 0 0}
-.segbar{display:flex;gap:2px;height:28px;margin-top:6px}
-.seg{border-radius:4px;display:flex;align-items:center;padding:0 8px;min-width:4px;font-size:12px;font-weight:600;color:#fff}
-.s1{background:var(--s1)}.s2{background:var(--s2)}.s3{background:var(--s3)}.s4{background:var(--s4);color:#0b0b0b}
+.segbar{display:flex;gap:2px;height:14px;margin-top:8px}
+.seg{border-radius:4px;min-width:4px}
+.s1{background:var(--s1)}.s2{background:var(--s2)}.s3{background:var(--s3)}.s4{background:var(--s4)}
 .legend{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}
 .legend li{display:flex;align-items:center;gap:6px}.key{width:10px;height:10px;border-radius:3px;display:inline-block}
 .lval{color:var(--muted);font-variant-numeric:tabular-nums}
@@ -293,61 +348,55 @@ td:first-child{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
 tbody tr:last-child td{border-bottom:0}
 .empty{color:var(--muted);font-size:13px;margin:6px 0 0}
 footer{margin-top:40px;color:var(--muted);font-size:12px}
-@media (max-width:640px){.hero{grid-template-columns:1fr}.herofig .value{font-size:48px}.bars li{grid-template-columns:minmax(0,1fr) 70px auto 2.8em}}
+@media (max-width:640px){table{min-width:0}td:first-child{white-space:normal}th{white-space:normal}.n{padding-left:8px}.hero{grid-template-columns:1fr}.herofig .value{font-size:48px}.bars li{grid-template-columns:minmax(0,1fr) 70px auto 2.8em}}
 </style></head><body><main>
 <header><div><h1>Tour of Python usage</h1><p class="lede">Daily totals, UTC. No visitor is identifiable.</p></div><nav class="range" aria-label="Range">${range}</nav></header>
 
 <div class="hero">
-<section class="card herofig">${tile('Visits', fmt(totalVisits), `${fmt(total(pages))} page views · last ${days} days`).replace('class="tile"', 'class="fig"')}
-${topSource ? `<div class="topsrc"><div class="label">Top source</div><div class="srcname">${esc(topSource[0])}</div><div class="sub">${fmt(topSource[1])} visit${topSource[1] === 1 ? '' : 's'} · ${pct(topSource[1], totalVisits)} of all</div></div>` : ''}</section>
+<h2 class="sr">Overview</h2>
+<section class="card herofig">${tile('Visits', fmt(totalVisits), `${fmt(total(pages))} page views · last ${days} days`).replace('class="tile"', 'class="fig"')}${change ? `<p class="change">${esc(change)}</p>` : ''}</section>
 <section class="card"><h3>Visits per day</h3>${totalVisits ? `<div class="chartwrap">${dailyChart(series)}</div>` : empty}
-${dailyTable.length ? `<details><summary>Show as table</summary>${grid(['Day', 'Visits'], dailyTable)}</details>` : ''}</section>
+${dailyTable.length ? `<details class="table-toggle"><summary>Show as table</summary>${grid(['Day', 'Visits'], dailyTable)}</details>` : ''}</section>
 </div>
 <div class="tiles">
 ${online === null ? '' : tile('Online now', fmt(online), 'open tabs, last minute')}
-${tile('Left after one page', pct(visitPages.get('1') || 0, endedVisits), endedVisits ? `of ${fmt(endedVisits)} ended visits` : '')}
-${tile('Returning visitors', pct(visitors.get('returning') || 0, knownVisitors), knownVisitors ? `of ${fmt(knownVisitors)} visits` : '')}
+${tile('Returning visitors', pct(visitors.get('returning') || 0, knownVisitors), knownVisitors ? `of ${fmt(knownVisitors)} visits, by saved progress` : '')}
 ${tile('Lessons solved', fmt(total(ev('lesson-solved'))))}
 ${tile('Challenges solved', fmt(total(ev('challenge-solved'))))}
-${tile('Failed checks', fmt(total(ev('check-failed'))))}
 </div>
 
-<h2>Health</h2>
-<div class="healthrow">
-${health('Python failed to load', failed, ready + failed)}
-${health('Run timeouts', total(ev('run-timeout')), 0)}
-${health('Page errors', total(ev('page-error')), 0)}
-</div>
+${group('Health', `<p class="note">Red above 2% of loads for Python, or 1% of visits for timeouts and page errors.</p><div class="healthrow">
+${health('Python failed to load', failed, ready + failed, 0.02)}
+${health('Run timeouts', total(ev('run-timeout')), totalVisits, 0.01)}
+${health('Page errors', total(ev('page-error')), totalVisits, 0.01)}
+</div>`)}
 
-<h2>Audience</h2>
-<div class="cols">
+${group('Audience', `<div class="cols">
 ${section('Top pages', '', bars(byCount(sum(pages, (r) => r.name)), { mono: true }))}
 ${section('Where visits come from', 'Direct means no source was sent: a typed address, a bookmark, or an app. Add ?ref= to links you share (like ?ref=hn) to see them by name.', bars(byCount(sum(visits, (r) => sourceName(r.ref))), { fmtName: (k) => esc(k) }))}
-<section class="card"><h3>Devices</h3>${segmented(byCount(sum(visits, (r) => r.device || 'unknown')))}
-<h3 class="gap">New or returning</h3><p class="note">Returning means this browser already had progress, drafts or a theme saved.</p>${segmented(byOrder(visitors))}</section>
-</div>
+<section class="card"><h3>Devices</h3>${segmented(byCount(sum(visits, (r) => r.device || 'unknown')))}</section>
+</div>`)}
 
-<h2>Engagement</h2>
-<div class="cols">
+${group('Engagement', `<div class="cols">
 ${section('Pages per visit', 'Counted when the tab closes, so phones that drop background tabs are slightly undercounted.', bars(byOrder(visitPages), { fmtName: (k) => esc(label(k)) }))}
 ${section('Time per visit', '', bars(byOrder(visitTime), { fmtName: (k) => esc(label(k)) }))}
-</div>
+</div>`)}
 
-<h2>Learning</h2>
-<div class="cols">
-${section('Tour by chapter', 'A big drop between chapters means people stop there.', grid(['Chapter', 'Lessons reached', 'Solved', 'Failed checks', 'Solutions shown'], [...chapters].map(([ch, c]) => row([ch, c.lessons, c.solved, c.failed, c.solutions]))))}
-${section('Challenges', 'Many failed checks, hints or solutions next to few solves means a challenge is too hard or unclear. "mine" and "shared" are learners\' own challenges.', grid(['Challenge', 'Solved', 'Failed checks', 'Hints', 'Solutions'], challengeRows))}
+${group('Learning', `<div class="cols">
+${section('Lessons that need work', 'Most failed checks per solve, among lessons with at least 20 views.', grid(['Lesson', 'Views', 'Solved', 'Fails per solve'], needsWork))}
+${section('Tour by chapter', 'Average per lesson, so long and short chapters compare fairly. A big drop between chapters means people stop there.', grid(['Chapter', 'Views', 'Solved', 'Failed checks', 'Solutions'], [...chapters].map(([ch, c]) => row([ch, Math.round(c.views / c.lessons), Math.round(c.solved / c.lessons), Math.round(c.failed / c.lessons), Math.round(c.solutions / c.lessons)]))))}
 </div>
-<div style="margin-top:12px">${section('Tour by lesson', 'Solved is the first solve in each browser. Many failed checks or solutions shown next to few solves means a lesson needs work.', grid(['Lesson', 'Solved', 'Failed checks', 'Solutions shown'], lessonIds.map((id) => { const l = lessons.get(id); return row([id, l.solved, l.failed, l.solutions]) })))}</div>
+<div class="stack">${section('Challenges', 'Solved is a share of views. Views repeat across visits, so read it as a rough guide. Many failed checks, hints or solutions next to few solves means a challenge is too hard or unclear. "mine" and "shared" are learners\' own challenges.', grid(['Challenge', 'Views', 'Solved', 'Solved %', 'Failed checks', 'Hints', 'Solutions'], challengeRows))}</div>
+<details class="card fold"><summary><h3>Tour by lesson</h3><span class="count">${fmt(lessonIds.length)} lesson${lessonIds.length === 1 ? '' : 's'}</span></summary><p class="note">Solved is the first solve in each browser, shown as a share of views. Many failed checks or solutions next to few solves means a lesson needs work.</p>${grid(['Lesson', 'Views', 'Solved', 'Solved %', 'Failed checks', 'Solutions'], lessonIds.map((id) => { const l = lessons.get(id); return row([id, l.views, l.solved, rate(l.solved, l.views), l.failed, l.solutions]) }))}</details>`)}
 
-<h2>Performance and features</h2>
-<div class="cols">
-${section('Python load time', `${fmt(failed)} failed to load.`, bars(byOrder(sum(ev('python-ready'), (r) => r.detail)), { fmtName: (k) => esc(label(k)) }))}
-${section('Why Python failed', 'From the error, roughly; the error text is not sent. Failures before this was added show as Unknown.', bars(byCount(sum(ev('python-failed'), (r) => r.detail || 'unknown')), { fmtName: (k) => esc(k === 'unknown' ? 'Unknown' : label(k)) }))}
-${section('Try again after a failure', 'What happened when someone pressed Try again.', bars(byOrder(sum(ev('python-retried'), (r) => r.detail)), { fmtName: (k) => esc(label(k)) }))}
-${section('Page errors by area', 'Script errors on our pages. No error text is sent.', bars(byCount(sum(ev('page-error'), (r) => r.detail)), { mono: true }))}
-${section('Features', '', bars(byCount(sum(features, (r) => r.name)), { limit: 30, mono: true }))}
-</div>
+${group('Performance and features', `<div class="cols">
+${section('Python load time', '', bars(byOrder(sum(ev('python-ready'), (r) => r.detail)), { fmtName: (k) => esc(label(k)) }))}
+${failed ? section('Why Python failed', 'From the error, roughly; the error text is not sent. Failures before this was added show as Unknown.', bars(byCount(sum(ev('python-failed'), (r) => r.detail || 'unknown')), { fmtName: (k) => esc(k === 'unknown' ? 'Unknown' : label(k)) })) : ''}
+${ev('python-retried').length ? section('Try again after a failure', 'What happened when someone pressed Try again.', bars(byOrder(sum(ev('python-retried'), (r) => r.detail)), { fmtName: (k) => esc(label(k)) })) : ''}
+${ev('page-error').length ? section('Page errors by area', 'Script errors on our pages. No error text is sent.', bars(byCount(sum(ev('page-error'), (r) => r.detail)), { mono: true })) : ''}
+${interviewUsed ? section('Interview practice', 'Each step, in the order it happens. Practice mode is turned on from a challenge.', bars(interviewSteps)) : ''}
+${section('Features', '', bars(byCount(sum(features, (r) => r.event)), { limit: 30, mono: true }))}
+</div>`)}
 
 <footer>Counts are kept about 13 months. Ranges, not exact values, for visit length.</footer>
 </main></body></html>`

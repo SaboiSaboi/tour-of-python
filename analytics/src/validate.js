@@ -53,9 +53,11 @@ export function parseCount(body) {
   const { k, n, r = '', d = '' } = data
   if (!KINDS.has(k) || !validName(k, n)) return null
   if (typeof r !== 'string' || typeof d !== 'string' || !DEVICES.has(d)) return null
-  const ref = r.toLowerCase()
+  let ref = r.toLowerCase()
+  // A tag that isn't on the list still counts the visit, as direct.
+  if (ref.startsWith('tag:') && !TAGS.has(ref.slice(4))) ref = ''
   // A site's origin, "self" (from this site), or a known link tag.
-  if (ref && ref !== 'self' && !ORIGIN.test(ref) && !(ref.startsWith('tag:') && TAGS.has(ref.slice(4)))) return null
+  if (ref && ref !== 'self' && !ORIGIN.test(ref) && !ref.startsWith('tag:')) return null
   // Only a visit (the first page of a tab) carries where it came from and the device.
   if (k !== 'visit' && (ref || d)) return null
   return { kind: k, name: n, ref, device: d }
