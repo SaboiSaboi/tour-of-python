@@ -61,7 +61,6 @@ content/challenges/<track>/<slug>/
   hints.json         optional: list of hints, shown one at a time
   solution/*.py      the fixed or finished code
   solution/WHY.md    what each bug was, or why the solution works
-  reference.md       design track only: the reference design
 ```
 
 1. Make a folder under `content/challenges/<track>/`.
@@ -70,13 +69,6 @@ content/challenges/<track>/<slug>/
    set `bugs` to the number of planted bugs.
 3. Put the fixed code in `solution/`, with a `WHY.md`.
 4. Check that the starter fails and the solution passes.
-
-For the design track, `meta.json` also has `worksheet` (the steps of the
-walkthrough, each with `id`, `title` and the question to think about as
-`prompt`) and `checklist` (what interviewers listen for, written as advice).
-`reference.md` holds the strong answer, with one `## ` heading per step in the
-same order: the app opens each part under its step. If the count doesn't
-match, it shows the reference as one block instead. There is no code to run.
 
 Tour lessons live in `content/tour/<NN-chapter>/<NN-lesson>/` with
 `lesson.md` and `main.py`. Add `test_main.py` and `solution/main.py` to make

@@ -2,32 +2,16 @@
 import type { Challenge, Files, RunOutcome } from '~/composables/types'
 
 // Plays one challenge. Used for repo challenges, your own, and shared links.
-const props = defineProps<{ challenge: Challenge; progressKey: string; backTo?: string; backLabel?: string; startInInterview?: boolean }>()
+const props = defineProps<{ challenge: Challenge; progressKey: string; backTo?: string; backLabel?: string }>()
 const emit = defineEmits<{ passed: [] }>()
 
 const challenge = props.challenge
 const meta = challenge.meta
-const isDesign = challenge.track === 'design'
 const ticketHtml = renderMarkdown(challenge.ticket)
 const whyHtml = challenge.why ? renderMarkdown(challenge.why) : ''
 
 const { isDone, markDone } = useProgress()
 const progressKey = props.progressKey
-
-// Interview mode: clock running, hints and solution hidden.
-const interview = ref(Boolean(props.startInInterview && meta.minutes))
-const lastRun = ref<{ minutes: number; target: number } | null>(null)
-const timer = ref<{ elapsedMinutes: () => number } | null>(null)
-function toggleInterview() {
-  if (interview.value) lastRun.value = { minutes: timer.value?.elapsedMinutes() ?? 0, target: meta.minutes || 0 }
-  else {
-    if (countId) track('interview-mode', countId)
-    lastRun.value = null
-    showSolution.value = false
-    hintsShown.value = 0
-  }
-  interview.value = !interview.value
-}
 
 const hintsShown = ref(0)
 const showSolution = ref(false)
@@ -39,7 +23,7 @@ if (countId) {
 }
 const explanation = ref(loadDraft<string>(`${progressKey}:explain`, ''))
 watch(explanation, (v) => saveDraft(`${progressKey}:explain`, v))
-const solutionLocked = computed(() => interview.value || (Boolean(meta.explain) && explanation.value.trim().length < 30))
+const solutionLocked = computed(() => Boolean(meta.explain) && explanation.value.trim().length < 30)
 
 // After a full pass on a debugging challenge, say if more lines changed than there were bugs.
 const editNote = ref('')
@@ -48,7 +32,6 @@ function onResult(outcome: RunOutcome, files: Files) {
   if (outcome.kind !== 'test' || !outcome.report.loaded || outcome.report.passed !== outcome.report.total) return
   markDone(progressKey)
   emit('passed')
-  if (interview.value) toggleInterview()
   if (meta.bugs) {
     const changed = Object.keys(challenge.files).reduce((n, name) => n + changedLines(challenge.files[name] ?? '', files[name] ?? ''), 0)
     // Each one-line fix shows up as one line removed and one added.
@@ -68,6 +51,7 @@ function onResult(outcome: RunOutcome, files: Files) {
         </NuxtLink>
         <span class="capitalize">{{ challenge.track }}</span>
         <DifficultyDots v-if="meta.difficulty" :level="meta.difficulty" />
+        <span v-if="meta.minutes" class="tabular">Target {{ meta.minutes }} min</span>
         <span v-if="isDone(progressKey)" class="inline-flex items-center gap-1 font-semibold text-good">
           <AppIcon name="check" :size="14" /> Done
         </span>
@@ -76,58 +60,39 @@ function onResult(outcome: RunOutcome, files: Files) {
 
       <slot name="banner" />
 
-      <div v-if="meta.minutes && !isDesign" class="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-line bg-panel px-3 py-2.5">
-        <template v-if="interview">
-          <InterviewTimer ref="timer" :minutes="meta.minutes" />
-          <span class="text-[13px] text-muted">Interview mode: no hints, no solution. Think out loud.</span>
-          <button class="btn" @click="toggleInterview">End</button>
-        </template>
-        <template v-else>
-          <span v-if="lastRun" class="text-[13px]">
-            Last run: <strong class="tabular">{{ lastRun.minutes }} min</strong> against a {{ lastRun.target }} min target.
-          </span>
-          <span v-else class="text-[13px] text-muted">Target {{ meta.minutes }} minutes.</span>
-          <button class="btn btn-primary" @click="toggleInterview">Start interview mode</button>
-        </template>
-      </div>
-
       <article class="prose" v-html="ticketHtml" />
 
       <p v-if="editNote" class="callout mt-4">{{ editNote }}</p>
 
-      <template v-if="!interview">
-        <div v-if="challenge.hints.length" class="mt-6">
-          <h2 class="mb-1.5 text-base font-semibold">Hints</h2>
-          <ol class="mb-2 list-decimal pl-5">
-            <li v-for="h in challenge.hints.slice(0, hintsShown)" :key="h" class="mb-1.5">{{ h }}</li>
-          </ol>
-          <button v-if="hintsShown < challenge.hints.length" class="btn" @click="hintsShown++">
-            Show hint {{ hintsShown + 1 }} of {{ challenge.hints.length }}
+      <div v-if="challenge.hints.length" class="mt-6">
+        <h2 class="mb-1.5 text-base font-semibold">Hints</h2>
+        <ol class="mb-2 list-decimal pl-5">
+          <li v-for="h in challenge.hints.slice(0, hintsShown)" :key="h" class="mb-1.5">{{ h }}</li>
+        </ol>
+        <button v-if="hintsShown < challenge.hints.length" class="btn" @click="hintsShown++">
+          Show hint {{ hintsShown + 1 }} of {{ challenge.hints.length }}
+        </button>
+      </div>
+
+      <div v-if="meta.explain" class="mt-6">
+        <label for="explain" class="mb-1.5 block text-base font-semibold">Explain your approach</label>
+        <p class="mb-1.5 text-[13px] text-muted">{{ meta.explain }}</p>
+        <textarea id="explain" v-model="explanation" rows="4" class="field" />
+      </div>
+
+      <div v-if="Object.keys(challenge.solution).length" class="mt-6">
+        <div class="flex flex-wrap items-center gap-2">
+          <button class="btn" :disabled="solutionLocked && !showSolution" @click="showSolution = !showSolution">
+            {{ showSolution ? 'Hide solution' : 'Show solution' }}
           </button>
+          <span v-if="solutionLocked && !showSolution && meta.explain" class="text-[13px] text-muted">Write your explanation first.</span>
         </div>
-
-        <div v-if="meta.explain" class="mt-6">
-          <label for="explain" class="mb-1.5 block text-base font-semibold">Explain your approach</label>
-          <p class="mb-1.5 text-[13px] text-muted">{{ meta.explain }}</p>
-          <textarea id="explain" v-model="explanation" rows="4" class="field" />
-        </div>
-
-        <div v-if="!isDesign && Object.keys(challenge.solution).length" class="mt-6">
-          <div class="flex flex-wrap items-center gap-2">
-            <button class="btn" :disabled="solutionLocked && !showSolution" @click="showSolution = !showSolution">
-              {{ showSolution ? 'Hide solution' : 'Show solution' }}
-            </button>
-            <span v-if="solutionLocked && !showSolution && meta.explain" class="text-[13px] text-muted">Write your explanation first.</span>
-          </div>
-          <article v-if="showSolution && whyHtml" class="prose mt-3 border-t border-line pt-2" v-html="whyHtml" />
-        </div>
-      </template>
+        <article v-if="showSolution && whyHtml" class="prose mt-3 border-t border-line pt-2" v-html="whyHtml" />
+      </div>
     </section>
 
-    <section class="min-h-0" :class="isDesign ? 'lg:overflow-auto' : 'h-[85vh] lg:h-auto'">
-      <DesignWalkthrough v-if="isDesign" :challenge="challenge" @done="markDone(progressKey)" />
+    <section class="h-[85vh] min-h-0 lg:h-auto">
       <Workbench
-        v-else
         :id="progressKey"
         :starter="challenge.files"
         :readonly-files="{ ...challenge.tests, ...challenge.support }"

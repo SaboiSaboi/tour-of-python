@@ -13,7 +13,6 @@
     "e2e:content": "node e2e/content.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.8.0",
     "@codemirror/commands": "6.11.1",
     "@codemirror/lang-python": "6.2.1",
     "@codemirror/state": "6.7.6",

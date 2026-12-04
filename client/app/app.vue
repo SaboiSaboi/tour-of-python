@@ -12,12 +12,11 @@ const mod = ref('Ctrl')
 const route = useRoute()
 onMounted(() => (mod.value = modKey()))
 
-// The three things the site offers lead. Your own saved work and About sit
-// on the right with the tools; on phones all five share the nav row.
+// The two things the site offers lead. Your own saved work and About sit
+// on the right with the tools; on phones all four share the nav row.
 const links = [
   { to: '/tour', label: 'Tour' },
   { to: '/challenges', label: 'Challenges' },
-  { to: '/interview', label: 'Interview' },
 ]
 const secondary = [
   { to: '/mine', label: 'My challenges' },

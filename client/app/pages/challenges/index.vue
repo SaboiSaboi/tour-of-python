@@ -2,7 +2,7 @@
 const index = await loadIndex()
 const { isDone } = useProgress()
 
-// Links like /challenges#design jump to that track. The router's own jump
+// Links like /challenges#debugging jump to that track. The router's own jump
 // scrolls the window, but on wide screens the page scrolls inside <main>, and
 // it can run before the list has rendered. So scroll the section into view
 // here, once it exists, and again if the hash changes on this page.
@@ -20,12 +20,10 @@ useHead({ title: 'Challenges · Tour of Python' })
   <div class="page">
     <h1 class="text-3xl font-bold tracking-tight">Challenges</h1>
     <p class="mt-2 max-w-[62ch] text-muted">
-      Interview practice in four forms. Each one has a target time. Turn on <strong class="text-ink">interview mode</strong> inside a
-      challenge to hide hints and solutions and start the clock.
+      Bigger problems for after the tour, like the ones interviews ask: fix the bugs, speed up slow code, or solve an algorithm
+      question. Each one has a target time.
     </p>
-    <p class="mt-3 text-sm">
-      Missing a kind of problem? <NuxtLink to="/create">Write one</NuxtLink> or <NuxtLink to="/interview">practise for a specific job</NuxtLink>.
-    </p>
+    <p class="mt-3 text-sm">Missing a kind of problem? <NuxtLink to="/create">Write one</NuxtLink>.</p>
 
     <section v-for="track in index.challenges" :id="track.id" :key="track.id" class="mt-10 scroll-mt-4">
       <h2 class="text-xl font-semibold">{{ track.title }}</h2>

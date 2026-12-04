@@ -1,7 +1,8 @@
 # Tour of Python
 
-A Go-tour-style Python tour plus interview challenges (debugging, performance,
-algorithms, system design) for job seekers. See README.md for the full layout.
+A Go-tour-style Python tour. The tour is the product. Challenges (debugging,
+performance, algorithms) are practice for after it. See README.md for the
+full layout.
 
 ## Decisions already made
 
@@ -21,10 +22,10 @@ algorithms, system design) for job seekers. See README.md for the full layout.
 - Built pages carry a Content-Security-Policy `<meta>` (`client/scripts/csp.mjs`,
   run by `npm run generate`). A new external origin (a CDN, an API) must be
   added there, or the browser blocks it. Re-run the smoke test after.
-- Practice interviews need no key: the default path is copying a prompt into
-  any AI chat and pasting the reply back. The optional Anthropic key path calls
-  the provider directly from the browser with the user's own key. There is no
-  server proxy and no project key.
+- Practice interviews (an AI writing rounds from a job description), interview
+  mode and the system design walkthrough were removed in December 2026: almost
+  nobody used them. Don't bring back features that pull away from the tour
+  without usage data that shows people want them.
 - Async code runs because the runner gives `asyncio.run()` an event loop that
   sleeps while it waits (`use_blocking_event_loop` in `runner/runner.py`).
   Pyodide's own loop needs WebAssembly stack switching, which Safari and many

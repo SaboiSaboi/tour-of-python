@@ -27,8 +27,8 @@ useHead({ title: 'Privacy · Tour of Python' })
       <h2>Saved in your browser</h2>
       <div class="prose">
         <p>
-          Your progress, drafts, the challenges you make and your light or dark choice are saved in this browser. If you use an
-          Anthropic API key and tick "Remember it on this device", the key is saved there too. We can't see any of it. To remove it
+          Your progress, drafts, the challenges you make and your light or dark choice are saved in this browser. We can't see any
+          of it. To remove it
           all, clear this site's data in your browser settings.
         </p>
       </div>
@@ -69,11 +69,6 @@ useHead({ title: 'Privacy · Tour of Python' })
           A challenge link holds the whole challenge, code included, in the part of the address after <code>#</code>. Browsers don't
           send that part to the server. Anyone you give the link to can open the challenge.
         </p>
-        <p>
-          For a practice interview, you copy a prompt into an AI chat of your choice. The prompt holds the job description you pasted,
-          and that service's privacy policy applies. If you use your own Anthropic API key instead, your browser sends the prompt
-          straight to Anthropic. It doesn't pass through us.
-        </p>
       </div>
 
       <h2>Hosting</h2>
@@ -88,7 +83,7 @@ useHead({ title: 'Privacy · Tour of Python' })
       <div class="prose">
         <p>
           Tour of Python is free and open source, and it's provided as is, without warranty. It's practice. It can't promise an interview
-          result, and feedback from an AI can be wrong. The code is licensed under
+          result. The code is licensed under
           <a :href="`${repoUrl}/blob/main/LICENSE`" target="_blank" rel="noopener">MIT</a>, and the lesson and challenge text is
           licensed under <a :href="`${repoUrl}/blob/main/content/LICENSE.md`" target="_blank" rel="noopener">CC BY 4.0</a>.
         </p>

@@ -67,7 +67,6 @@ const results = await page.evaluate(async (process_env_verbose) => {
     }
   }
   for (const track of index.challenges) {
-    if (track.id === 'design') continue
     for (const item of track.items) {
       const c = await get(`challenges/${item.id}.json`)
       await checkExercise(`challenges/${item.id}`, c.files, { ...c.tests, ...c.support }, c.solution, c.meta.test)

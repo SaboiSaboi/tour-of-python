@@ -10,7 +10,6 @@ body:
         - Debugging
         - Performance
         - Algorithms
-        - System design
         - Tour lesson
     validations:
       required: true

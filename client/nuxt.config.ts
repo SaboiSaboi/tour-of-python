@@ -16,7 +16,7 @@ function contentRoutes(): string[] {
 
 // Canonical links, preview tags and the sitemap use this. Forks set SITE_URL.
 const siteUrl = (process.env.SITE_URL || 'https://tourofpython.dev').replace(/\/$/, '')
-const pageRoutes = ['/tour', '/challenges', '/interview', '/about', '/create', '/mine', '/play']
+const pageRoutes = ['/tour', '/challenges', '/about', '/create', '/mine', '/play']
 
 // The whole app runs in the browser (Python too, via Pyodide), so there is no
 // server rendering. `npm run generate` produces a static site.
@@ -60,7 +60,7 @@ export default defineNuxtConfig({
         {
           name: 'description',
           content:
-            'Free, open-source Python interview practice that runs in your browser. Lessons, debugging, performance, algorithms and system design challenges.',
+            'A free, open-source tour of Python that runs in your browser. Short lessons you run and change, ending with interview-style problems.',
         },
       ],
       // In the static HTML (not added by JS), with the base path baked in, so

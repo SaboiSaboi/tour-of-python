@@ -14,15 +14,11 @@ const faqs = [
   },
   {
     q: 'Does my code get uploaded anywhere?',
-    a: "No. Your code runs in your browser, and there's no server that runs it. Things leave your browser when you choose to send them: a challenge link you share, or a prompt you give an AI for a practice interview.",
+    a: "No. Your code runs in your browser, and there's no server that runs it. Things leave your browser only when you choose to send them, like a challenge link you share.",
   },
   {
     q: 'Do you track me?',
     a: "We count visits and a few actions, like a lesson solved, a check that didn't pass, or Python failing to load, with our own small counter. When you leave, it counts roughly how many pages you saw and how long you stayed, in ranges like 2 to 3 pages or 1 to 5 minutes. An open tab also says it's still there about once a minute, for a count of who's online now that's deleted within minutes. The counter uses no cookies and stores nothing in your browser. The counts don't include your code, answers or anything you type, and they aren't tied to you. If your browser sends Do Not Track or Global Privacy Control, nothing is counted. The privacy page has the details.",
-  },
-  {
-    q: 'Do I need an AI or an API key?',
-    a: "No. A practice interview works by copying a prompt into any AI chat you already use, free plans included, and pasting the reply back. An Anthropic API key is an optional shortcut.",
   },
   {
     q: 'Which Python is this?',
@@ -42,8 +38,8 @@ useHead({ title: 'About · Tour of Python' })
     <div class="max-w-2xl">
       <h1 class="text-3xl font-bold tracking-tight">About Tour of Python</h1>
       <p class="mt-3 text-lg text-muted">
-        A free, open-source way to get your Python ready for technical interviews. It's for people looking for work, people changing
-        careers, and anyone who knew Python once and needs it back quickly.
+        A free, open-source tour of Python: short pages, each with code you can run and change. It's for people learning Python,
+        people getting ready for technical interviews, and anyone who knew Python once and needs it back quickly.
       </p>
     </div>
 
@@ -69,14 +65,9 @@ useHead({ title: 'About · Tour of Python' })
         <li>
           <NuxtLink to="/challenges" class="font-semibold">Challenges</NuxtLink>
           <p class="text-muted">
-            Interview-style problems: fix the bugs, speed up slow code, or solve an algorithm question. Each has a target
-            time and an interview mode that hides the hints and starts the clock. There's also a step-by-step walkthrough of a system
-            design question.
+            Interview-style problems for after the tour: fix the bugs, speed up slow code, or solve an algorithm question. Each has
+            a target time.
           </p>
-        </li>
-        <li>
-          <NuxtLink to="/interview" class="font-semibold">Practice interviews</NuxtLink>
-          <p class="text-muted">Paste a job description, and any AI chat writes practice rounds for that job. Each round is checked here, then you take it against the clock.</p>
         </li>
         <li>
           <NuxtLink to="/create" class="font-semibold">The challenge builder</NuxtLink>

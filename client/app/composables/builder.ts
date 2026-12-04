@@ -52,7 +52,6 @@ export function draftToChallenge(d: BuilderDraft): Challenge {
       .filter(Boolean),
     solution: { [file]: d.solution },
     why: d.why,
-    reference: '',
   }
 }
 
