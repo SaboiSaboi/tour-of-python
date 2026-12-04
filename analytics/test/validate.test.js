@@ -2,12 +2,17 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { allowedOrigin, isBot, parseCount } from '../src/validate.js'
 import { statsPage } from '../src/stats.js'
+// The page's text without the markup that lets paths wrap at slashes.
+const page = (...args) => statsPage(...args).replace(/<span class="nw">([^<]*)<\/span>/g, '$1').replace(/<wbr>/g, '')
 
 const ok = (body) => parseCount(JSON.stringify(body))
 
 test('accepts the three kinds the site sends', () => {
   assert.deepEqual(ok({ k: 'visit', n: '/', r: 'https://News.Example.com', d: 'mobile' }), { kind: 'visit', name: '/', ref: 'https://news.example.com', device: 'mobile' })
   assert.deepEqual(ok({ k: 'visit', n: '/', r: 'tag:hn', d: 'desktop' }), { kind: 'visit', name: '/', ref: 'tag:hn', device: 'desktop' })
+  // A tag not on the list keeps the visit, counted as direct.
+  assert.deepEqual(ok({ k: 'visit', n: '/', r: 'tag:made-up', d: 'mobile' }), { kind: 'visit', name: '/', ref: '', device: 'mobile' })
+  assert.deepEqual(ok({ k: 'visit', n: '/', r: 'tag:<b>', d: 'mobile' }), { kind: 'visit', name: '/', ref: '', device: 'mobile' })
   assert.deepEqual(ok({ k: 'visit', n: '/tour', r: 'self', d: 'mobile' }), { kind: 'visit', name: '/tour', ref: 'self', device: 'mobile' })
   assert.deepEqual(ok({ k: 'page', n: '/mine/*' }), { kind: 'page', name: '/mine/*', ref: '', device: '' })
   assert.deepEqual(ok({ k: 'event', n: 'lesson-solved/01-welcome/01-hello' }), { kind: 'event', name: 'lesson-solved/01-welcome/01-hello', ref: '', device: '' })
@@ -29,8 +34,6 @@ test('drops anything else', () => {
     JSON.stringify({ k: 'page', n: '/', d: 'mobile' }),
     JSON.stringify({ k: 'visit', n: '/', r: 'https://a.com/path?q=secret' }),
     JSON.stringify({ k: 'visit', n: '/', d: 'fridge' }),
-    JSON.stringify({ k: 'visit', n: '/', r: 'tag:made-up' }),
-    JSON.stringify({ k: 'visit', n: '/', r: 'tag:<b>' }),
     JSON.stringify({ k: 'page', n: '/', r: 'self' }),
     JSON.stringify({ k: 'event', n: 42 }),
     JSON.stringify({ k: 'event', n: 'made-up-event' }),
@@ -54,13 +57,13 @@ test('origins and bots', () => {
 })
 
 test('stats page escapes what it shows', () => {
-  const html = statsPage([{ day: '2026-11-30', kind: 'event', name: 'x/<img src=x>', ref: '', device: '', n: 1 }], 30)
+  const html = page([{ day: '2026-11-30', kind: 'page', name: '/<img src=x>', ref: '', device: '', n: 1 }], 30)
   assert.ok(!html.includes('<img'))
   assert.ok(html.includes('&lt;img'))
 })
 
 test('stats page adds up visits, pages and events', () => {
-  const html = statsPage(
+  const html = page(
     [
       { day: '2026-11-30', kind: 'visit', name: '/', ref: '', device: 'desktop', n: 3 },
       { day: '2026-11-30', kind: 'page', name: '/tour', ref: '', device: '', n: 2 },
@@ -73,12 +76,12 @@ test('stats page adds up visits, pages and events', () => {
   assert.match(html, /Visits<\/div><div class="value">3</)
   assert.match(html, /5 page views/)
   assert.match(html, /Python failed to load<\/span><span class="hvalue">1 <span class="of">of 10<\/span>/)
-  assert.match(html, /<td>debugging\/off-by-one<\/td><td class="n">0<\/td><td class="n">0<\/td><td class="n">4<\/td>/)
+  assert.match(html, /<td>debugging\/off-by-one<\/td><td class="n">0<\/td><td class="n">0<\/td><td class="n">–<\/td><td class="n">0<\/td><td class="n">4<\/td>/)
 })
 
 test('stats page shows engagement, returning visitors and failed checks', () => {
   const ev = (name, n) => ({ day: '2026-12-02', kind: 'event', name, ref: '', device: '', n })
-  const html = statsPage(
+  const html = page(
     [
       ev('visit-end/1/under-10s', 2), ev('visit-pages/1', 1), ev('visit-end/4-10/5-30m', 1),
       ev('visitor/new', 3), ev('visitor/returning', 1),
@@ -87,20 +90,22 @@ test('stats page shows engagement, returning visitors and failed checks', () => 
     ],
     30,
   )
-  assert.match(html, /Left after one page<\/div><div class="value">75%</)
+  assert.match(html, /1 page<\/span>.*?<span class="bval">3<\/span><span class="bpct">75%</)
   assert.match(html, /Returning visitors<\/div><div class="value">25%</)
   assert.match(html, /Page errors<\/span><span class="hvalue">2</)
-  assert.match(html, /<td>02-basics\/06-palindromes<\/td><td class="n">2<\/td><td class="n">5<\/td><td class="n">0<\/td>/)
-  assert.match(html, /<td>02-basics<\/td><td class="n">1<\/td><td class="n">2<\/td><td class="n">5<\/td>/)
-  assert.match(html, /<td>debugging\/off-by-one<\/td><td class="n">0<\/td><td class="n">7<\/td>/)
+  assert.match(html, /<td>02-basics\/06-palindromes<\/td><td class="n">0<\/td><td class="n">2<\/td><td class="n">–<\/td><td class="n">5<\/td><td class="n">0<\/td>/)
+  assert.match(html, /<td>02-basics<\/td><td class="n">0<\/td><td class="n">2<\/td><td class="n">5<\/td><td class="n">0<\/td>/)
+  assert.match(html, /<td>debugging\/off-by-one<\/td><td class="n">0<\/td><td class="n">0<\/td><td class="n">–<\/td><td class="n">7<\/td>/)
   assert.match(html, /Under 10 s<\/span>.*?<span class="bval">2</)
   assert.match(html, /5–30 min<\/span>.*?<span class="bval">1</)
+  // Removed duplicates stay gone.
+  assert.ok(!html.includes('Left after one page') && !html.includes('Lessons reached') && !html.includes('New or returning'))
   // New events don't also show up under Features.
   assert.ok(!/<h3>Features[\s\S]*visit-(pages|end)/.test(html))
 })
 
 test('daily chart covers every day in the range, with empty days at zero', () => {
-  const html = statsPage([{ day: '2026-12-01', kind: 'visit', name: '/', ref: '', device: 'desktop', n: 4 }], 7, '2026-12-02')
+  const html = page([{ day: '2026-12-01', kind: 'visit', name: '/', ref: '', device: 'desktop', n: 4 }], 7, '2026-12-02')
   assert.equal((html.match(/<g class="col">/g) || []).length, 7)
   assert.match(html, /<title>2026-12-01: 4 visits<\/title>/)
   assert.match(html, /<title>2026-11-26: 0 visits<\/title>/)
@@ -108,16 +113,15 @@ test('daily chart covers every day in the range, with empty days at zero', () =>
 
 test('sources: tags, this site, and direct get readable names', () => {
   const v = (ref, n) => ({ day: '2026-12-02', kind: 'visit', name: '/', ref, device: 'desktop', n })
-  const html = statsPage([v('tag:hn', 5), v('self', 3), v('', 2), v('https://www.google.com', 1)], 7, '2026-12-02')
+  const html = page([v('tag:hn', 5), v('self', 3), v('', 2), v('https://www.google.com', 1)], 7, '2026-12-02')
   assert.match(html, /hn \(tagged link\)<\/span>/)
   assert.match(html, /From this site \(reload or new tab\)<\/span>/)
   assert.match(html, /Direct or unknown<\/span>/)
-  assert.match(html, /Top source<\/div><div class="srcname">hn \(tagged link\)</)
 })
 
 test('python failures by reason and retries', () => {
   const ev = (name, n) => ({ day: '2026-12-02', kind: 'event', name, ref: '', device: '', n })
-  const html = statsPage([ev('python-failed', 1), ev('python-failed/network', 3), ev('python-retried/ready', 2), ev('python-retried/failed', 1), ev('python-ready/under-5s', 10)], 7, '2026-12-02')
+  const html = page([ev('python-failed', 1), ev('python-failed/network', 3), ev('python-retried/ready', 2), ev('python-retried/failed', 1), ev('python-ready/under-5s', 10)], 7, '2026-12-02')
   assert.match(html, /Python failed to load<\/span><span class="hvalue">4 <span class="of">of 14<\/span>/)
   assert.match(html, /Download blocked or dropped<\/span>.*?<span class="bval">3</)
   assert.match(html, /Unknown<\/span>.*?<span class="bval">1</)
@@ -130,6 +134,57 @@ test('a ping is exactly {"k":"ping"}', () => {
 })
 
 test('stats page shows online now only when given', () => {
-  assert.match(statsPage([], 7, '2026-12-02', 3), /Online now<\/div><div class="value">3</)
-  assert.ok(!statsPage([], 7, '2026-12-02').includes('Online now'))
+  assert.match(page([], 7, '2026-12-02', 3), /Online now<\/div><div class="value">3</)
+  assert.ok(!page([], 7, '2026-12-02').includes('Online now'))
+})
+
+test('views give lessons and challenges a solve rate, and a needs-work list', () => {
+  const r = (kind, name, n) => ({ day: '2026-12-02', kind, name, ref: '', device: kind === 'visit' ? 'desktop' : '', n })
+  const html = page([
+    r('page', '/tour/02-basics/06-palindromes', 40), r('event', 'lesson-solved/02-basics/06-palindromes', 10), r('event', 'check-failed/02-basics/06-palindromes', 30),
+    r('page', '/tour/02-basics/07-f-strings', 25), r('event', 'lesson-solved/02-basics/07-f-strings', 20), r('event', 'check-failed/02-basics/07-f-strings', 4),
+    r('page', '/tour/03-flow/01-if', 3), // viewed, never solved: still listed
+    r('page', '/challenges/debugging/off-by-one', 8), r('event', 'challenge-solved/debugging/off-by-one', 2),
+  ], 7, '2026-12-02')
+  assert.match(html, /<td>02-basics\/06-palindromes<\/td><td class="n">40<\/td><td class="n">10<\/td><td class="n">25%<\/td>/)
+  assert.match(html, /<td>03-flow\/01-if<\/td><td class="n">3<\/td><td class="n">0<\/td><td class="n">0%<\/td>/)
+  assert.match(html, /<td>debugging\/off-by-one<\/td><td class="n">8<\/td><td class="n">2<\/td><td class="n">25%<\/td>/)
+  // Needs work: worst fails per solve first, under-20-view lessons left out.
+  const needs = html.slice(html.indexOf('Lessons that need work'), html.indexOf('Tour by chapter'))
+  assert.match(needs, /06-palindromes<\/td><td class="n">40<\/td><td class="n">25%<\/td><td class="n">3\.0<\/td>[\s\S]*07-f-strings/)
+  assert.ok(!needs.includes('03-flow'))
+})
+
+test('visits compare with the days before, and today is marked as partial', () => {
+  const v = { day: '2026-12-02', kind: 'visit', name: '/', ref: '', device: 'desktop', n: 12 }
+  assert.match(page([v], 7, '2026-12-02', null, 10), /\+20% vs the 7 days before \(10\)/)
+  assert.match(page([v], 7, '2026-12-02', null, 0), /No visits in the 7 days before/)
+  assert.ok(!page([v], 7, '2026-12-02').includes('days before'))
+  const html = page([v], 7, '2026-12-02')
+  assert.match(html, /12 visits so far today<\/title>/)
+  assert.match(html, /class="mark today"/)
+  assert.match(html, />Today<\/text>/)
+})
+
+test('health turns red only above its rate', () => {
+  const r = (kind, name, n) => ({ day: '2026-12-02', kind, name, ref: '', device: kind === 'visit' ? 'desktop' : '', n })
+  const calm = page([r('visit', '/', 1000), r('event', 'page-error/tour', 3)], 7, '2026-12-02')
+  assert.match(calm, /title="Page errors: within normal range"[^]*?<span class="hvalue">3 <span class="of">of 1,000/)
+  const bad = page([r('visit', '/', 100), r('event', 'page-error/tour', 3)], 7, '2026-12-02')
+  assert.match(bad, /title="Page errors: above 1%"/)
+})
+
+test('interview steps get their own card, not Features', () => {
+  const e = (name, n) => ({ day: '2026-12-02', kind: 'event', name, ref: '', device: '', n })
+  const html = page([e('interview-prompt-copied', 5), e('interview-generated/paste', 3), e('interview-started/3', 2), e('share-copied', 1)], 7, '2026-12-02')
+  assert.match(html, /Prompt copied<\/span>.*?<span class="bval">5</)
+  assert.match(html, /Reply pasted back<\/span>.*?<span class="bval">3</)
+  assert.match(html, /Interview started<\/span>.*?<span class="bval">2</)
+  const features = html.slice(html.indexOf('<h3>Features'))
+  assert.ok(!features.includes('interview') && features.includes('share-copied'))
+})
+
+test('paths wrap only after a slash', () => {
+  const html = statsPage([{ day: '2026-12-02', kind: 'page', name: '/tour/02-basics/06-palindromes', ref: '', device: '', n: 1 }], 7, '2026-12-02')
+  assert.match(html, /<span class="nw">tour<\/span>\/<wbr><span class="nw">02-basics<\/span>/)
 })

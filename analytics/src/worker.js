@@ -71,15 +71,21 @@ async function stats(request, env) {
     return new Response('Password required.', { status: 401, headers: { 'WWW-Authenticate': 'Basic realm="Tour of Python stats"' } })
   }
   const days = Math.min(400, Math.max(1, Number(new URL(request.url).searchParams.get('days')) || 30))
-  const since = new Date(Date.now() - (days - 1) * 86_400_000).toISOString().slice(0, 10)
+  const dayOf = (back) => new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10)
+  const since = dayOf(days - 1)
+  // The same number of days just before, for "vs the days before". Skipped when
+  // that reaches past the ~13 months kept, where it would read as a drop.
+  const before = days * 2 <= 400 ? dayOf(days * 2 - 1) : null
   // Each visible tab pings once a minute, so the last full minute's total is
   // about the number of tabs open now. The current minute is still filling.
-  const [{ results }, live] = await env.DB.batch([
+  const [{ results }, live, prev] = await env.DB.batch([
     env.DB.prepare('SELECT day, kind, name, ref, device, n FROM counts WHERE day >= ?').bind(since),
     env.DB.prepare('SELECT n FROM live WHERE minute = ?').bind(minuteNow() - 1),
+    env.DB.prepare("SELECT COALESCE(SUM(n), 0) AS n FROM counts WHERE kind = 'visit' AND day >= ? AND day < ?").bind(before ?? since, since),
   ])
   const online = live.results[0]?.n ?? 0
-  return new Response(statsPage(results, days, undefined, online), {
+  const previous = before ? prev.results[0]?.n ?? 0 : null
+  return new Response(statsPage(results, days, undefined, online, previous), {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',

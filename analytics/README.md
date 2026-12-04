@@ -37,7 +37,8 @@ it, so a copied link doesn't carry it on.
 
 Only tags in `TAGS` in `src/validate.js` are kept: hn, reddit, lobsters, x,
 bluesky, mastodon, linkedin, devto, producthunt, github, youtube, discord,
-slack, email, newsletter. To add one, add it there and deploy the Worker
+slack, email, newsletter. A visit with any other tag still counts, as "Direct
+or unknown". To see a new tag by name, add it there and deploy the Worker
 before posting the link.
 
 ## Set it up
