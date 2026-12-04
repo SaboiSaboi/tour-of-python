@@ -23,14 +23,10 @@ useHead({ title: 'Challenges · Tour of Python' })
       Bigger problems for after the tour, like the ones interviews ask: fix the bugs, speed up slow code, or solve an algorithm
       question. Each one has a target time.
     </p>
-    <p class="mt-3 text-sm">Missing a kind of problem? <NuxtLink to="/create">Write one</NuxtLink>.</p>
 
     <section v-for="track in index.challenges" :id="track.id" :key="track.id" class="mt-10 scroll-mt-4">
       <h2 class="text-xl font-semibold">{{ track.title }}</h2>
       <p class="mt-1 text-muted">{{ track.blurb }}</p>
-      <p v-if="!track.items.length" class="mt-3 text-sm text-muted">
-        None yet. <NuxtLink to="/create">Be the first to write one.</NuxtLink>
-      </p>
       <ul class="mt-3 grid gap-2">
         <li v-for="item in track.items" :key="item.id">
           <NuxtLink

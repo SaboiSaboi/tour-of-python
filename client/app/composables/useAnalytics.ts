@@ -1,7 +1,6 @@
 // Counts page views and a few events with our own collector (see analytics/
 // in the repo). No cookies, no storage, nothing tied to one person. Only
-// counts are sent: never code, answers, AI replies, keys, or anything from a
-// share link. The collector keeps daily totals, not visits. A visible tab also
+// counts are sent: never code or answers. The collector keeps daily totals, not visits. A visible tab also
 // sends a bare ping about once a minute for "Online now"; the collector keeps
 // one total per minute and deletes it within about 15 minutes.
 //
@@ -49,9 +48,9 @@ function send(count: Count) {
   }
 }
 
-/** Page paths without query or hash. Your own challenges' slugs are collapsed. */
+/** Page paths without query or hash. */
 export function analyticsPath(path: string): string {
-  return path.replace(/\/+$/, '').replace(/^\/mine\/[^/]+$/, '/mine/*') || '/'
+  return path.replace(/\/+$/, '') || '/'
 }
 
 // A mouse or trackpad means desktop. With touch only, the short side of the
@@ -157,7 +156,7 @@ export function startAnalytics() {
   addEventListener('unhandledrejection', () => countError(true))
 }
 
-/** The repo id inside a progress key, or '' for your own and shared challenges. */
+/** The repo id inside a progress key, like 01-welcome/01-hello. */
 export function repoId(progressKey: string): string {
   return /^(tour|challenges)\//.test(progressKey) ? progressKey.replace(/^(tour|challenges)\//, '') : ''
 }

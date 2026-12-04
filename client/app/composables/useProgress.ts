@@ -22,11 +22,10 @@ function writeStorage(key: string, value: unknown) {
   }
 }
 
-// First solve in this browser. Your own and shared challenges are counted by kind only.
+// First solve in this browser.
 function countSolve(key: string) {
   if (key.startsWith('tour/')) track('lesson-solved', repoId(key))
   else if (key.startsWith('challenges/')) track('challenge-solved', repoId(key))
-  else track('challenge-solved', key.startsWith('shared/') ? 'shared' : 'mine')
 }
 
 export function useProgress() {

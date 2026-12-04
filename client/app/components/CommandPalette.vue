@@ -4,7 +4,6 @@ import type { ContentIndex } from '~/composables/types'
 // Cmd/Ctrl+K anywhere opens it. Type to filter, arrows to move, Enter to go.
 const { open, hide, toggle } = usePalette()
 const { isDone } = useProgress()
-const { list: mine } = useMyChallenges()
 const { choice, setTheme } = useTheme()
 
 type Item = { id: string; group: string; title: string; hint: string; done?: boolean; run: () => void }
@@ -25,8 +24,6 @@ const items = computed<Item[]>(() => {
     { id: 'p:home', group: 'Go to', title: 'Home', hint: '/', run: go('/') },
     { id: 'p:tour', group: 'Go to', title: 'The tour', hint: '/tour', run: go('/tour') },
     { id: 'p:challenges', group: 'Go to', title: 'Challenges', hint: '/challenges', run: go('/challenges') },
-    { id: 'p:create', group: 'Go to', title: 'Build a challenge', hint: '/create', run: go('/create') },
-    { id: 'p:mine', group: 'Go to', title: 'My challenges', hint: '/mine', run: go('/mine') },
     { id: 'p:about', group: 'Go to', title: 'About', hint: '/about', run: go('/about') },
     {
       id: 'a:theme',
@@ -46,9 +43,6 @@ const items = computed<Item[]>(() => {
     for (const c of t.items) {
       list.push({ id: `c:${c.id}`, group: 'Challenges', title: c.title, hint: t.title, done: isDone(`challenges/${c.id}`), run: go(`/challenges/${c.id}`) })
     }
-  }
-  for (const m of mine.value) {
-    list.push({ id: `m:${m.slug}`, group: 'My challenges', title: m.challenge.meta.title, hint: m.challenge.track, run: go(`/mine/${m.slug}`) })
   }
   return list
 })

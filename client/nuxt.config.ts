@@ -16,7 +16,7 @@ function contentRoutes(): string[] {
 
 // Canonical links, preview tags and the sitemap use this. Forks set SITE_URL.
 const siteUrl = (process.env.SITE_URL || 'https://tourofpython.dev').replace(/\/$/, '')
-const pageRoutes = ['/tour', '/challenges', '/about', '/create', '/mine', '/play']
+const pageRoutes = ['/tour', '/challenges', '/about']
 
 // The whole app runs in the browser (Python too, via Pyodide), so there is no
 // server rendering. `npm run generate` produces a static site.

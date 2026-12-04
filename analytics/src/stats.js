@@ -241,9 +241,6 @@ export function statsPage(rows, days, today = new Date().toISOString().slice(0, 
 
   const ready = total(ev('python-ready'))
   const failed = total(ev('python-failed'))
-  // Interview events are from a feature that was removed; older rows stay out of Features.
-  const special = new Set(['interview-mode', 'interview-prompt-copied', 'interview-generated', 'interview-started', 'python-ready', 'python-failed', 'python-retried', 'run-timeout', 'lesson-solved', 'challenge-solved', 'hint-shown', 'solution-shown', 'visitor', 'visit-end', 'visit-pages', 'visit-time', 'check-failed', 'page-error'])
-  const features = events.filter((e) => !special.has(e.event))
 
   // Every day in the range, including days with no visits.
   const perDay = sum(visits, (r) => r.day)
@@ -409,15 +406,14 @@ ${group('Learning', `<div class="cols">
 ${section('Lessons that need work', 'Most failed checks per solve, among lessons with at least 20 views.', grid(['Lesson', 'Views', 'Solved', 'Fails per solve'], needsWork))}
 ${section('Tour by chapter', 'Average per lesson, so long and short chapters compare fairly. A big drop between chapters means people stop there.', grid(['Chapter', 'Views', 'Solved', 'Failed checks', 'Solutions'], [...chapters].map(([ch, c]) => row([ch, Math.round(c.views / c.lessons), Math.round(c.solved / c.lessons), Math.round(c.failed / c.lessons), Math.round(c.solutions / c.lessons)]))))}
 </div>
-<div class="stack">${section('Challenges', 'Solved is a share of views. Views repeat across visits, so read it as a rough guide. Many failed checks, hints or solutions next to few solves means a challenge is too hard or unclear. "mine" and "shared" are learners\' own challenges.', grid(['Challenge', 'Views', 'Solved', 'Solved %', 'Failed checks', 'Hints', 'Solutions'], challengeRows))}</div>
+<div class="stack">${section('Challenges', 'Solved is a share of views. Views repeat across visits, so read it as a rough guide. Many failed checks, hints or solutions next to few solves means a challenge is too hard or unclear.', grid(['Challenge', 'Views', 'Solved', 'Solved %', 'Failed checks', 'Hints', 'Solutions'], challengeRows))}</div>
 <details class="card fold"><summary><h3>Tour by lesson</h3><span class="count">${fmt(lessonIds.length)} lesson${lessonIds.length === 1 ? '' : 's'}</span></summary><p class="note">Solved is the first solve in each browser, shown as a share of views. Many failed checks or solutions next to few solves means a lesson needs work.</p>${grid(['Lesson', 'Views', 'Solved', 'Solved %', 'Failed checks', 'Solutions'], lessonIds.map((id) => { const l = lessons.get(id); return row([id, l.views, l.solved, rate(l.solved, l.views), l.failed, l.solutions]) }))}</details>`)}
 
-${group('Performance and features', `<div class="cols">
+${group('Performance', `<div class="cols">
 ${section('Python load time', '', bars(byOrder(sum(ev('python-ready'), (r) => r.detail)), { fmtName: (k) => esc(label(k)) }))}
 ${failed ? section('Why Python failed', 'From the error, roughly; the error text is not sent. Failures before this was added show as Unknown.', bars(byCount(sum(ev('python-failed'), (r) => r.detail || 'unknown')), { fmtName: (k) => esc(k === 'unknown' ? 'Unknown' : label(k)) })) : ''}
 ${ev('python-retried').length ? section('Try again after a failure', 'What happened when someone pressed Try again.', bars(byOrder(sum(ev('python-retried'), (r) => r.detail)), { fmtName: (k) => esc(label(k)) })) : ''}
 ${ev('page-error').length ? section('Page errors by area', 'Script errors on our pages. No error text is sent.', bars(byCount(sum(ev('page-error'), (r) => r.detail)), { mono: true })) : ''}
-${section('Features', '', bars(byCount(sum(features, (r) => r.event)), { limit: 30, mono: true }))}
 </div>`)}
 
 <footer>Counts are kept about 13 months. Ranges, not exact values, for visit length.</footer>

@@ -12,7 +12,6 @@ steps = [
     "finish the tour",
     "solve one challenge in each track",
     "beat a challenge's target time without hints",
-    "build and share a challenge",
     "read the Python tutorial at docs.python.org",
 ]
 done = {"finish the tour"}  # add the ones you've done

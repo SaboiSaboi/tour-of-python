@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Challenge, Files, RunOutcome } from '~/composables/types'
 
-// Plays one challenge. Used for repo challenges, your own, and shared links.
+// Plays one challenge from the repo.
 const props = defineProps<{ challenge: Challenge; progressKey: string; backTo?: string; backLabel?: string }>()
 const emit = defineEmits<{ passed: [] }>()
 
