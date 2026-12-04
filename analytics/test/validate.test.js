@@ -74,7 +74,7 @@ test('stats page adds up visits, pages and events', () => {
     30,
   )
   assert.match(html, /Visits<\/div><div class="value">3</)
-  assert.match(html, /5 page views/)
+  assert.match(html, /Page views<\/div><div class="value">5</)
   assert.match(html, /Python failed to load<\/span><span class="hvalue">1 <span class="of">of 10<\/span>/)
   assert.match(html, /<td>debugging\/off-by-one<\/td><td class="n">0<\/td><td class="n">0<\/td><td class="n">–<\/td><td class="n">0<\/td><td class="n">4<\/td>/)
 })
@@ -91,7 +91,7 @@ test('stats page shows engagement, returning visitors and failed checks', () => 
     30,
   )
   assert.match(html, /1 page<\/span>.*?<span class="bval">3<\/span><span class="bpct">75%</)
-  assert.match(html, /Returning visitors<\/div><div class="value">25%</)
+  assert.match(html, /Returning<\/div><div class="value">25%</)
   assert.match(html, /Page errors<\/span><span class="hvalue">2</)
   assert.match(html, /<td>02-basics\/06-palindromes<\/td><td class="n">0<\/td><td class="n">2<\/td><td class="n">–<\/td><td class="n">5<\/td><td class="n">0<\/td>/)
   assert.match(html, /<td>02-basics<\/td><td class="n">0<\/td><td class="n">2<\/td><td class="n">5<\/td><td class="n">0<\/td>/)
@@ -106,7 +106,8 @@ test('stats page shows engagement, returning visitors and failed checks', () => 
 
 test('daily chart covers every day in the range, with empty days at zero', () => {
   const html = page([{ day: '2026-12-01', kind: 'visit', name: '/', ref: '', device: 'desktop', n: 4 }], 7, '2026-12-02')
-  assert.equal((html.match(/<g class="col">/g) || []).length, 7)
+  // Two copies, wide and for phones, each with every day.
+  assert.equal((html.match(/<g class="col">/g) || []).length, 14)
   assert.match(html, /<title>2026-12-01: 4 visits<\/title>/)
   assert.match(html, /<title>2026-11-26: 0 visits<\/title>/)
 })
@@ -157,9 +158,10 @@ test('views give lessons and challenges a solve rate, and a needs-work list', ()
 
 test('visits compare with the days before, and today is marked as partial', () => {
   const v = { day: '2026-12-02', kind: 'visit', name: '/', ref: '', device: 'desktop', n: 12 }
-  assert.match(page([v], 7, '2026-12-02', null, 10), /\+20% vs the 7 days before \(10\)/)
-  assert.match(page([v], 7, '2026-12-02', null, 0), /No visits in the 7 days before/)
-  assert.ok(!page([v], 7, '2026-12-02').includes('days before'))
+  assert.match(page([v], 7, '2026-12-02', null, 10), /<span class="delta up" title="10 visits in the 7 days before"><svg[^]*?<\/svg>\+20%<\/span> <span class="vs">vs prior 7 days/)
+  assert.match(page([v], 7, '2026-12-02', null, 0), /None in prior 7 days/)
+  assert.ok(!page([v], 7, '2026-12-02').includes('prior 7 days'))
+  assert.match(page([v], 7, '2026-12-02', null, 24), /<span class="delta down"[^]*?−50%/)
   const html = page([v], 7, '2026-12-02')
   assert.match(html, /12 visits so far today<\/title>/)
   assert.match(html, /class="mark today"/)
@@ -187,4 +189,18 @@ test('interview steps get their own card, not Features', () => {
 test('paths wrap only after a slash', () => {
   const html = statsPage([{ day: '2026-12-02', kind: 'page', name: '/tour/02-basics/06-palindromes', ref: '', device: '', n: 1 }], 7, '2026-12-02')
   assert.match(html, /<span class="nw">tour<\/span>\/<wbr><span class="nw">02-basics<\/span>/)
+})
+
+test('theme: System by default, Light or Dark from the link, kept across ranges', () => {
+  const sys = statsPage([], 30, '2026-12-02')
+  assert.match(sys, /<html lang="en"><head>/)
+  assert.match(sys, /aria-label="Theme"><a aria-current="page">System<\/a><a href="\?days=30&amp;theme=light">Light<\/a><a href="\?days=30&amp;theme=dark">Dark<\/a>/)
+  assert.match(sys, /<a href="\?days=7">7 days<\/a>/)
+  const dark = statsPage([], 30, '2026-12-02', null, null, 'dark')
+  assert.match(dark, /<html lang="en" data-theme="dark">/)
+  assert.match(dark, /<a href="\?days=7&amp;theme=dark">7 days<\/a>/)
+  assert.match(dark, /<a href="\?days=30">System<\/a>/)
+  // Light overrides a device set to dark.
+  assert.match(dark, /prefers-color-scheme:dark\)\{:root:not\(\[data-theme="light"\]\)/)
+  assert.ok(!statsPage([], 30, '2026-12-02', null, null, '"><script>').includes('<script>'))
 })
