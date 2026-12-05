@@ -76,7 +76,7 @@ function health(name, count, total, limit, okWord = 'None') {
 
 // Ranked list: a tinted bar behind each label, then the value and its share.
 // The label gets the row's full width, so long paths don't get cut off.
-function bars(entries, { limit = 12, total: whole, mono = false, fmtName = mono ? breakable : (k) => esc(k) } = {}) {
+function bars(entries, { limit = 12, total: whole, mono = false, fmtName = mono ? breakable : (k) => esc(k), titleName = (k) => k } = {}) {
   if (!entries.length) return empty
   const shown = entries.slice(0, limit)
   const max = Math.max(1, ...shown.map((e) => e[1]))
@@ -84,7 +84,7 @@ function bars(entries, { limit = 12, total: whole, mono = false, fmtName = mono 
   const rows = shown
     .map(([k, n]) => {
       const w = Math.max(1.5, (n / max) * 100).toFixed(1)
-      return `<li title="${esc(`${k}: ${fmt(n)} (${pct(n, all)})`)}"><span class="bname${mono ? ' mono' : ''}"><span class="fill" style="width:${w}%"></span><span class="btext">${fmtName(k)}</span></span><span class="bval">${fmt(n)}</span><span class="bpct">${pct(n, all)}</span></li>`
+      return `<li title="${esc(`${titleName(k)}: ${fmt(n)} (${pct(n, all)})`)}"><span class="bname${mono ? ' mono' : ''}"><span class="fill" style="width:${w}%"></span><span class="btext">${fmtName(k)}</span></span><span class="bval">${fmt(n)}</span><span class="bpct">${pct(n, all)}</span></li>`
     })
     .join('')
   const more = entries.length > limit ? `<p class="note more">and ${fmt(entries.length - limit)} more</p>` : ''
@@ -165,10 +165,40 @@ const DARK = `color-scheme:dark;
 --series:#3987e5;--track:#2c2c2a;--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--good-ink:#2fbf2f;--critical-ink:#f07070`
 
 export const THEMES = ['system', 'light', 'dark']
+export const DEVICES = ['desktop', 'mobile', 'tablet', 'unknown']
+export const SORTS = ['today', 'yesterday', 'week', 'source']
+// Days the "Recent sources" table needs, whatever range is picked.
+export const RECENT_DAYS = 7
 
-export function statsPage(rows, days, today = new Date().toISOString().slice(0, 10), online = null, previous = null, theme = 'system') {
+/**
+ * The page's filters and sort from the query string (URLSearchParams or a
+ * plain object). Anything unexpected falls back to no filter.
+ * source is a stored ref, or "direct" for an empty one.
+ */
+export function parseFilters(params = {}) {
+  const get = (k) => (typeof params.get === 'function' ? params.get(k) : params[k]) ?? ''
+  const source = String(get('source')).slice(0, 120)
+  const device = DEVICES.includes(get('device')) ? get('device') : ''
+  const sort = SORTS.includes(get('sort')) ? get('sort') : 'today'
+  return { source, device, sort }
+}
+/** The stored ref and device a filter matches. */
+export const refOf = (source) => (source === 'direct' ? '' : source)
+export const deviceOf = (device) => (device === 'unknown' ? '' : device)
+
+export function statsPage(rows, days, today = new Date().toISOString().slice(0, 10), online = null, previous = null, theme = 'system', filters = {}) {
   if (!THEMES.includes(theme)) theme = 'system'
-  const visits = rows.filter((r) => r.kind === 'visit')
+  const { source, device, sort } = parseFilters(filters)
+  const filtered = Boolean(source || device)
+  const dayBack = (n) => new Date(Date.parse(`${today}T00:00:00Z`) - n * 86_400_000).toISOString().slice(0, 10)
+  const matches = (r) => (!source || r.ref === refOf(source)) && (!device || r.device === deviceOf(device))
+  // Rows may reach back further than the range, for the recent table.
+  const recentVisits = rows.filter((r) => r.kind === 'visit' && r.day >= dayBack(RECENT_DAYS - 1) && matches(r))
+  rows = rows.filter((r) => r.day >= dayBack(days - 1))
+  // Every source in the range, for the filter menu, whatever is filtered.
+  const sourceOptions = byCount(sum(rows.filter((r) => r.kind === 'visit'), (r) => r.ref)).map(([ref]) => ref || 'direct')
+  if (source && !sourceOptions.includes(source)) sourceOptions.push(source)
+  const visits = rows.filter((r) => r.kind === 'visit' && matches(r))
   const pages = rows.filter((r) => r.kind !== 'event') // a visit is also a page view
   const events = rows.filter((r) => r.kind === 'event').map((r) => ({ ...r, event: split(r.name)[0], detail: split(r.name)[1] }))
   const ev = (name) => events.filter((e) => e.event === name)
@@ -270,16 +300,68 @@ export function statsPage(rows, days, today = new Date().toISOString().slice(0, 
 
   // Both choices live in the link, so changing one keeps the other. No script
   // and no cookie: a bookmark keeps the theme. System is the default.
-  const link = (d, t) => `?days=${d}${t === 'system' ? '' : `&amp;theme=${t}`}`
+  // Filters and sort live there too, so every link keeps them.
+  const state = { days, theme, source, device, sort }
+  const link = (change = {}) => {
+    const s = { ...state, ...change }
+    const q = [`days=${s.days}`]
+    if (s.theme !== 'system') q.push(`theme=${s.theme}`)
+    if (s.source) q.push(`source=${encodeURIComponent(s.source)}`)
+    if (s.device) q.push(`device=${s.device}`)
+    if (s.sort !== 'today') q.push(`sort=${s.sort}`)
+    return esc(`?${q.join('&')}`)
+  }
   const themes = THEMES
     .map((t) => {
       const name = t[0].toUpperCase() + t.slice(1)
-      return t === theme ? `<a aria-current="page">${name}</a>` : `<a href="${link(days, t)}">${name}</a>`
+      return t === theme ? `<a aria-current="page">${name}</a>` : `<a href="${link({ theme: t })}">${name}</a>`
     })
     .join('')
   const range = [7, 30, 90, 365]
-    .map((d) => (d === days ? `<a aria-current="page">${d} days</a>` : `<a href="${link(d, theme)}">${d} days</a>`))
+    .map((d) => (d === days ? `<a aria-current="page">${d} days</a>` : `<a href="${link({ days: d })}">${d} days</a>`))
     .join('')
+  const sourceLink = (ref) => `<a class="flt" href="${link({ source: ref || 'direct' })}" title="Show only visits from here">${esc(sourceName(ref))}</a>`
+
+  // A plain GET form: no script needed, and the page's CSP allows it.
+  const option = (value, text, current) => `<option value="${esc(value)}"${value === current ? ' selected' : ''}>${esc(text)}</option>`
+  const hidden = (name, value) => `<input type="hidden" name="${name}" value="${esc(value)}">`
+  const filterForm = `<form class="filters" method="get" aria-label="Filters">${hidden('days', days)}${theme === 'system' ? '' : hidden('theme', theme)}${sort === 'today' ? '' : hidden('sort', sort)}
+<label>Source <select name="source">${option('', 'All sources', source)}${sourceOptions.map((s) => option(s, sourceName(refOf(s)), source)).join('')}</select></label>
+<label>Device <select name="device">${option('', 'All devices', device)}${DEVICES.map((d) => option(d, label(d), device)).join('')}</select></label>
+<button type="submit">Apply</button>
+${filtered ? `<a class="clear" href="${link({ source: '', device: '' })}">Clear filters</a>` : ''}</form>`
+  const filterNote = filtered
+    ? `<p class="filtered">Showing visits from <strong>${esc(source ? sourceName(refOf(source)) : 'all sources')}</strong> on <strong>${esc(device ? label(device) : 'all devices')}</strong>. Page views, events and online now aren't tied to a source or device, so they're hidden while filtering.</p>`
+    : ''
+
+  // Recent sources: today, yesterday and the last 7 days, sortable by column.
+  const yesterday = dayBack(1)
+  const recent = new Map()
+  for (const r of recentVisits) {
+    const s = recent.get(r.ref) || { today: 0, yesterday: 0, week: 0 }
+    if (r.day === today) s.today += r.n
+    if (r.day === yesterday) s.yesterday += r.n
+    s.week += r.n
+    recent.set(r.ref, s)
+  }
+  const byNameOf = (a, b) => sourceName(a[0]).localeCompare(sourceName(b[0]))
+  const order = {
+    today: (a, b) => b[1].today - a[1].today || b[1].yesterday - a[1].yesterday || b[1].week - a[1].week,
+    yesterday: (a, b) => b[1].yesterday - a[1].yesterday || b[1].today - a[1].today || b[1].week - a[1].week,
+    week: (a, b) => b[1].week - a[1].week || b[1].today - a[1].today,
+    source: () => 0,
+  }
+  const recentSorted = [...recent].sort((a, b) => order[sort](a, b) || byNameOf(a, b))
+  const sortHead = (key, text, numeric = true) => {
+    const on = sort === key
+    const arrow = on ? (numeric ? ' ↓' : ' ↑') : ''
+    return `<th${numeric ? ' class="n"' : ''}${on ? ` aria-sort="${numeric ? 'descending' : 'ascending'}"` : ''}><a class="sort" href="${link({ sort: key })}">${esc(text)}${arrow}</a></th>`
+  }
+  const recentTable = recentSorted.length
+    ? `<div class="tablewrap"><table><thead><tr>${sortHead('source', 'Source', false)}${sortHead('today', 'Today')}${sortHead('yesterday', 'Yesterday')}${sortHead('week', `Last ${RECENT_DAYS} days`)}</tr></thead><tbody>${recentSorted
+      .map(([ref, s]) => `<tr><td class="src">${sourceLink(ref)}</td><td class="n">${fmt(s.today)}</td><td class="n">${fmt(s.yesterday)}</td><td class="n">${fmt(s.week)}</td></tr>`)
+      .join('')}</tbody></table></div>`
+    : empty
 
   return `<!doctype html><html lang="en"${theme === 'system' ? '' : ` data-theme="${theme}"`}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Usage stats</title><style>
@@ -367,49 +449,65 @@ td:first-child{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
 .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;width:1%;padding-left:14px}
 tbody tr:last-child td{border-bottom:0}
 .empty{color:var(--muted);font-size:13px;margin:6px 0 0}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;font-size:13px;color:var(--ink-2)}
+.filters label{display:flex;align-items:center;gap:6px}
+.filters select,.filters button{font:inherit;color:var(--ink);background:var(--surface);border:0;border-radius:7px;padding:5px 9px;box-shadow:inset 0 0 0 1px var(--ring);max-width:260px}
+.filters button{cursor:pointer;font-weight:600}.filters button:hover{background:var(--page)}
+.filters select:focus-visible,.filters button:focus-visible,.filters a:focus-visible,a.flt:focus-visible,a.sort:focus-visible{outline:2px solid var(--series);outline-offset:1px}
+.filters .clear{color:var(--ink-2)}
+.filtered{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--series) 10%,transparent);font-size:13px;color:var(--ink-2)}
+.filtered strong{color:var(--ink)}
+a.flt{color:inherit;text-decoration:none}a.flt:hover{text-decoration:underline}
+a.sort{color:inherit;text-decoration:none}a.sort:hover{color:var(--ink)}th[aria-sort]{color:var(--ink)}
+.recent{margin-bottom:12px}td.src{font-family:inherit;font-size:13px}
 footer{margin-top:40px;color:var(--muted);font-size:12px}
 @media (max-width:640px){table{min-width:0}td:first-child{white-space:normal}th{white-space:normal}.n{padding-left:8px}.audience{grid-template-columns:1fr}.audience .pages{grid-column:1;grid-row:auto}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{padding:12px 14px}.kpi:first-child .value{font-size:28px}.bars li{gap:8px}}
 </style></head><body><main>
 <header><div><h1>Tour of Python usage</h1><p class="lede">Daily totals, UTC. No visitor is identifiable.</p></div><div class="controls"><nav class="range" aria-label="Range">${range}</nav><nav class="range" aria-label="Theme">${themes}</nav></div></header>
+${filterForm}
+${filterNote}
 
 <section class="card overview"><h2 class="sr">Overview, last ${days} days</h2>
 <div class="kpis">
 ${kpi('Visits', fmt(totalVisits), change)}
-${kpi('Page views', fmt(total(pages)), totalVisits ? `<span class="vs">${(total(pages) / totalVisits).toFixed(1)} per visit</span>` : '')}
+${filtered ? '' : `${kpi('Page views', fmt(total(pages)), totalVisits ? `<span class="vs">${(total(pages) / totalVisits).toFixed(1)} per visit</span>` : '')}
 ${online === null ? '' : kpi('Online now', fmt(online), '<span class="vs">open tabs, last minute</span>')}
 ${kpi('Returning', pct(visitors.get('returning') || 0, knownVisitors), knownVisitors ? '<span class="vs">had saved progress</span>' : '')}
 ${kpi('Lessons solved', fmt(total(ev('lesson-solved'))))}
-${kpi('Challenges solved', fmt(total(ev('challenge-solved'))))}
+${kpi('Challenges solved', fmt(total(ev('challenge-solved'))))}`}
 </div>
 <div class="chartpane"><h3>Visits per day</h3>${totalVisits ? `${dailyChart(series, 1080, 'wide')}${dailyChart(series, 400, 'narrow')}` : empty}
 ${dailyTable.length ? `<details class="table-toggle"><summary>Show as table</summary>${grid(['Day', 'Visits'], dailyTable)}</details>` : ''}</div>
 </section>
 
-${group('Health', `<p class="note">Red above 2% of loads for Python, or 1% of visits for timeouts and page errors.</p><div class="healthrow">
+${filtered ? '' : group('Health', `<p class="note">Red above 2% of loads for Python, or 1% of visits for timeouts and page errors.</p><div class="healthrow">
 ${health('Python failed to load', failed, ready + failed, 0.02)}
 ${health('Run timeouts', total(ev('run-timeout')), totalVisits, 0.01)}
 ${health('Page errors', total(ev('page-error')), totalVisits, 0.01)}
 </div>`)}
 
-${group('Audience', `<div class="cols audience">
-${section('Where visits come from', 'Direct means no source was sent: a typed address, a bookmark, or an app. Add ?ref= to links you share (like ?ref=hn) to see them by name.', bars(byCount(sum(visits, (r) => sourceName(r.ref))), { fmtName: (k) => esc(k) }), 'src')}
-${section('Top pages', '', bars(byCount(sum(pages, (r) => r.name)), { mono: true }), 'pages')}
+${group('Audience', `<div class="stack recent">${section('Recent sources', `Where visits came from today, yesterday and over the last ${RECENT_DAYS} days, whatever range is picked above. Click a column to sort by it, or a source to filter by it.`, recentTable)}</div>
+<div class="cols audience">
+${section('Where visits come from', 'Direct means no source was sent: a typed address, a bookmark, or an app. Add ?ref= to links you share (like ?ref=hn) to see them by name. Click one to filter by it.', bars(byCount(sum(visits, (r) => r.ref)), { fmtName: sourceLink, titleName: sourceName }), 'src')}
+${filtered
+    ? section('Landing pages', 'The first page of each visit.', bars(byCount(sum(visits, (r) => r.name)), { mono: true }), 'pages')
+    : section('Top pages', '', bars(byCount(sum(pages, (r) => r.name)), { mono: true }), 'pages')}
 <section class="card dev"><h3>Devices</h3>${segmented(byCount(sum(visits, (r) => r.device || 'unknown')))}</section>
 </div>`)}
 
-${group('Engagement', `<div class="cols">
+${filtered ? '' : group('Engagement', `<div class="cols">
 ${section('Pages per visit', 'Counted when the tab closes, so phones that drop background tabs are slightly undercounted.', bars(byOrder(visitPages), { fmtName: (k) => esc(label(k)) }))}
 ${section('Time per visit', '', bars(byOrder(visitTime), { fmtName: (k) => esc(label(k)) }))}
 </div>`)}
 
-${group('Learning', `<div class="cols">
+${filtered ? '' : group('Learning', `<div class="cols">
 ${section('Lessons that need work', 'Most failed checks per solve, among lessons with at least 20 views.', grid(['Lesson', 'Views', 'Solved', 'Fails per solve'], needsWork))}
 ${section('Tour by chapter', 'Average per lesson, so long and short chapters compare fairly. A big drop between chapters means people stop there.', grid(['Chapter', 'Views', 'Solved', 'Failed checks', 'Solutions'], [...chapters].map(([ch, c]) => row([ch, Math.round(c.views / c.lessons), Math.round(c.solved / c.lessons), Math.round(c.failed / c.lessons), Math.round(c.solutions / c.lessons)]))))}
 </div>
 <div class="stack">${section('Challenges', 'Solved is a share of views. Views repeat across visits, so read it as a rough guide. Many failed checks, hints or solutions next to few solves means a challenge is too hard or unclear.', grid(['Challenge', 'Views', 'Solved', 'Solved %', 'Failed checks', 'Hints', 'Solutions'], challengeRows))}</div>
 <details class="card fold"><summary><h3>Tour by lesson</h3><span class="count">${fmt(lessonIds.length)} lesson${lessonIds.length === 1 ? '' : 's'}</span></summary><p class="note">Solved is the first solve in each browser, shown as a share of views. Many failed checks or solutions next to few solves means a lesson needs work.</p>${grid(['Lesson', 'Views', 'Solved', 'Solved %', 'Failed checks', 'Solutions'], lessonIds.map((id) => { const l = lessons.get(id); return row([id, l.views, l.solved, rate(l.solved, l.views), l.failed, l.solutions]) }))}</details>`)}
 
-${group('Performance', `<div class="cols">
+${filtered ? '' : group('Performance', `<div class="cols">
 ${section('Python load time', '', bars(byOrder(sum(ev('python-ready'), (r) => r.detail)), { fmtName: (k) => esc(label(k)) }))}
 ${failed ? section('Why Python failed', 'From the error, roughly; the error text is not sent. Failures before this was added show as Unknown.', bars(byCount(sum(ev('python-failed'), (r) => r.detail || 'unknown')), { fmtName: (k) => esc(k === 'unknown' ? 'Unknown' : label(k)) })) : ''}
 ${ev('python-retried').length ? section('Try again after a failure', 'What happened when someone pressed Try again.', bars(byOrder(sum(ev('python-retried'), (r) => r.detail)), { fmtName: (k) => esc(label(k)) })) : ''}

@@ -17,6 +17,14 @@ toward the Workers free tier (100,000 requests a day): each open tab adds about
   match the format in `src/validate.js` is dropped.
 - `GET /stats` shows the numbers. Any user name, and the `STATS_PASSWORD`
   secret as the password. Add `?days=7` (up to 400) for another range.
+- **Recent sources** on `/stats` shows where visits came from today,
+  yesterday and over the last 7 days. Click a column header to sort by it
+  (`?sort=today|yesterday|week|source`).
+- Filter the page by source and device with the form at the top, or click a
+  source name. In the link: `?source=tag:hn`, `?source=direct`,
+  `?source=https://www.google.com`, `?device=mobile|tablet|desktop|unknown`.
+  Page views and events aren't stored with a source or device, so those
+  sections are hidden while a filter is on.
 - A daily cron deletes counts older than about 13 months.
 
 After pulling a change to `schema.sql`, run `npm run schema` again before
