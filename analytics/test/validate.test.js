@@ -113,9 +113,9 @@ test('daily chart covers every day in the range, with empty days at zero', () =>
 test('sources: tags, this site, and direct get readable names', () => {
   const v = (ref, n) => ({ day: '2026-12-02', kind: 'visit', name: '/', ref, device: 'desktop', n })
   const html = page([v('tag:hn', 5), v('self', 3), v('', 2), v('https://www.google.com', 1)], 7, '2026-12-02')
-  assert.match(html, /hn \(tagged link\)<\/span>/)
-  assert.match(html, /From this site \(reload or new tab\)<\/span>/)
-  assert.match(html, /Direct or unknown<\/span>/)
+  assert.match(html, /hn \(tagged link\)<\/a><\/span>/)
+  assert.match(html, /From this site \(reload or new tab\)<\/a><\/span>/)
+  assert.match(html, /Direct or unknown<\/a><\/span>/)
 })
 
 test('python failures by reason and retries', () => {
@@ -197,4 +197,53 @@ test('theme: System by default, Light or Dark from the link, kept across ranges'
   // Light overrides a device set to dark.
   assert.match(dark, /prefers-color-scheme:dark\)\{:root:not\(\[data-theme="light"\]\)/)
   assert.ok(!statsPage([], 30, '2026-12-02', null, null, '"><script>').includes('<script>'))
+})
+
+test('recent sources: today, yesterday and last 7 days, sortable', () => {
+  const v = (day, ref, n, device = 'desktop') => ({ day, kind: 'visit', name: '/', ref, device, n })
+  const rows = [
+    v('2026-12-05', 'tag:hn', 5), v('2026-12-04', 'tag:hn', 1),
+    v('2026-12-05', '', 2), v('2026-12-04', 'https://google.com', 9),
+    v('2026-11-20', 'https://old.example', 4),
+  ]
+  const html = page(rows, 30, '2026-12-05')
+  const recent = html.slice(html.indexOf('Recent sources'), html.indexOf('Where visits come from'))
+  // Sorted by today by default; an old source isn't in the last 7 days.
+  assert.ok(recent.indexOf('hn (tagged link)') < recent.indexOf('Direct or unknown'))
+  assert.ok(recent.indexOf('Direct or unknown') < recent.indexOf('google.com'))
+  assert.ok(!recent.includes('old.example'))
+  assert.match(recent, /aria-sort="descending"><a class="sort" href="\?days=30">Today ↓/)
+  const byWeek = page(rows, 30, '2026-12-05', null, null, 'system', { sort: 'week' })
+  const r2 = byWeek.slice(byWeek.indexOf('Recent sources'), byWeek.indexOf('Where visits come from'))
+  assert.ok(r2.indexOf('google.com') < r2.indexOf('hn (tagged link)'))
+  assert.match(byWeek, /<a href="\?days=7&amp;sort=week">7 days<\/a>/)
+  // Rows older than the range are only used by the recent table.
+  const week = page(rows, 1, '2026-12-05')
+  assert.match(week, /<div class="value">7<\/div>/)
+})
+
+test('filters by source and device', () => {
+  const v = (ref, device, name, n) => ({ day: '2026-12-05', kind: 'visit', name, ref, device, n })
+  const rows = [
+    v('tag:hn', 'mobile', '/tour', 3), v('tag:hn', 'desktop', '/', 2), v('', 'desktop', '/', 7),
+    { day: '2026-12-05', kind: 'event', name: 'lesson-solved/01-welcome/01-hello', ref: '', device: '', n: 4 },
+  ]
+  const all = page(rows, 7, '2026-12-05')
+  assert.match(all, /<div class="value">12<\/div>/)
+  assert.match(all, /<option value="tag:hn">hn \(tagged link\)<\/option>/)
+  assert.match(all, /<a class="flt" href="\?days=7&amp;source=tag%3Ahn"/)
+  assert.ok(!all.includes('Clear filters'))
+
+  const hn = page(rows, 7, '2026-12-05', 3, 1, 'system', { source: 'tag:hn' })
+  assert.match(hn, /<div class="value">5<\/div>/)
+  assert.match(hn, /<option value="tag:hn" selected>/)
+  assert.match(hn, /Landing pages/)
+  assert.ok(!hn.includes('Lessons solved') && !hn.includes('Online now'))
+  assert.match(hn, /<a class="clear" href="\?days=7">Clear filters<\/a>/)
+
+  const direct = page(rows, 7, '2026-12-05', null, null, 'system', { source: 'direct', device: 'desktop' })
+  assert.match(direct, /<div class="value">7<\/div>/)
+  // A bad device is ignored, and a source is escaped.
+  assert.ok(!page(rows, 7, '2026-12-05', null, null, 'system', { device: 'phone' }).includes('Clear filters'))
+  assert.ok(!page(rows, 7, '2026-12-05', null, null, 'system', { source: '"><b>x' }).includes('<b>x'))
 })

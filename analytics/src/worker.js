@@ -4,7 +4,7 @@
 // Pings from open tabs feed "Online now": one total per minute, kept 10 minutes.
 
 import { MAX_BODY, allowedOrigin, isBot, parseCount } from './validate.js'
-import { THEMES, statsPage } from './stats.js'
+import { RECENT_DAYS, THEMES, deviceOf, parseFilters, refOf, statsPage } from './stats.js'
 
 const UPSERT = `INSERT INTO counts (day, kind, name, ref, device, n) VALUES (?, ?, ?, ?, ?, 1)
   ON CONFLICT (day, kind, name, ref, device) DO UPDATE SET n = n + 1`
@@ -78,16 +78,30 @@ async function stats(request, env) {
   // The same number of days just before, for "vs the days before". Skipped when
   // that reaches past the ~13 months kept, where it would read as a drop.
   const before = days * 2 <= 400 ? dayOf(days * 2 - 1) : null
+  // The prior-days total follows the filters, so the change compares like with like.
+  const filters = parseFilters(params)
+  let prevSql = "SELECT COALESCE(SUM(n), 0) AS n FROM counts WHERE kind = 'visit' AND day >= ? AND day < ?"
+  const prevArgs = [before ?? since, since]
+  if (filters.source) {
+    prevSql += ' AND ref = ?'
+    prevArgs.push(refOf(filters.source))
+  }
+  if (filters.device) {
+    prevSql += ' AND device = ?'
+    prevArgs.push(deviceOf(filters.device))
+  }
+  // At least the last week, for the "Recent sources" table.
+  const from = [since, dayOf(RECENT_DAYS - 1)].sort()[0]
   // Each visible tab pings once a minute, so the last full minute's total is
   // about the number of tabs open now. The current minute is still filling.
   const [{ results }, live, prev] = await env.DB.batch([
-    env.DB.prepare('SELECT day, kind, name, ref, device, n FROM counts WHERE day >= ?').bind(since),
+    env.DB.prepare('SELECT day, kind, name, ref, device, n FROM counts WHERE day >= ?').bind(from),
     env.DB.prepare('SELECT n FROM live WHERE minute = ?').bind(minuteNow() - 1),
-    env.DB.prepare("SELECT COALESCE(SUM(n), 0) AS n FROM counts WHERE kind = 'visit' AND day >= ? AND day < ?").bind(before ?? since, since),
+    env.DB.prepare(prevSql).bind(...prevArgs),
   ])
   const online = live.results[0]?.n ?? 0
   const previous = before ? prev.results[0]?.n ?? 0 : null
-  return new Response(statsPage(results, days, undefined, online, previous, theme), {
+  return new Response(statsPage(results, days, undefined, online, previous, theme, filters), {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
