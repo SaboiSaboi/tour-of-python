@@ -3,6 +3,7 @@ import { EditorView, basicSetup } from 'codemirror'
 import { EditorState, Compartment } from '@codemirror/state'
 import { keymap } from '@codemirror/view'
 import { indentWithTab } from '@codemirror/commands'
+import { acceptCompletion } from '@codemirror/autocomplete'
 import { python } from '@codemirror/lang-python'
 import { oneDark } from '@codemirror/theme-one-dark'
 
@@ -30,6 +31,8 @@ onMounted(() => {
         basicSetup,
         python(),
         keymap.of([
+          // Tab takes the open autocomplete suggestion, else indents.
+          { key: 'Tab', run: acceptCompletion },
           indentWithTab,
           { key: 'Mod-Shift-Enter', run: () => (emit('check'), true) },
           { key: 'Mod-Enter', run: () => (emit('run'), true) },

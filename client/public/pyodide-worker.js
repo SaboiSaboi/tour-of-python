@@ -45,6 +45,14 @@ self.onmessage = async (event) => {
   try {
     const py = await ready
     writeFiles(py, files)
+    // Fetch any packages the code imports that Pyodide ships (numpy, pandas...)
+    // from the same CDN. Names it doesn't know are skipped, so the import
+    // itself reports ModuleNotFoundError as usual.
+    const code = Object.entries(files)
+      .filter(([name]) => name.endsWith('.py'))
+      .map(([, text]) => text)
+      .join('\n')
+    await py.loadPackagesFromImports(code, { messageCallback: () => {} })
     const fn = kind === 'test' ? runner.run_tests : runner.run_script
     const json = fn(WORK, entry)
     postMessage({ type: 'result', id, result: JSON.parse(json) })
